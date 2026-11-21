@@ -71,7 +71,7 @@ to Latin letters, punctuation and arrows to load faster; the stylesheet also set
 Edit interface behavior in js/script.js.
 Animations live in js/motion.js (GSAP, ScrollTrigger and Lenis, stored in js/vendor/).
 If those files are missing, or a visitor has reduced motion turned on, the page still works without animation.
-The mark is my Notion avatar with no background (assets/brand/face.png): beside my name in the nav, alone once the page scrolls, and the browser tab icon (assets/brand/favicon.png); the link preview image is assets/brand/og-image.jpg.
+The mark is my Notion avatar with no background (assets/brand/face.png): beside my name in the nav, alone once the page scrolls, and the browser tab icon (assets/brand/favicon.png); the link preview image is assets/brand/og-image.jpg, rebuilt from the hero with `node scripts/og-image.mjs` after any visual change.
 
 Power BI files are downloads, not embedded browser dashboards. They require
 compatible Power BI software to inspect. The WHO CSV stays in assets/downloads/ but is not linked from the page;
