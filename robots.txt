@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://keigodev.github.io/KeigoDev.io/sitemap.xml
+Sitemap: https://matthewferrer.me/sitemap.xml
