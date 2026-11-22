@@ -38,6 +38,10 @@ for page in PAGES:
     for h in hashes:
         if h not in csp.group(1):
             fails.append(f'{page}: an inline script changed, so its CSP hash is stale. Run with --fix')
+    # Google rejects date-only values on ProfilePage dates: they need a time and timezone.
+    for key, val in re.findall(r'"(date(?:Created|Modified|Published))":\s*"([^"]*)"', html):
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)', val):
+            fails.append(f'{page}: {key} "{val}" needs a time and timezone, like 2026-11-22T00:00:00+08:00')
     for tag in re.findall(r'<script[^>]*src="https?://[^>]*>', html):
         if 'integrity=' not in tag:
             fails.append(f'{page}: CDN script without integrity hash: {tag[:80]}')
