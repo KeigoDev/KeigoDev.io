@@ -1,4 +1,4 @@
-"""Security checks for the site. Run from the repo root: python3 tests/check_site.py
+"""Security and house-style checks for the site. Run from the repo root: python3 tests/check_site.py
 Add --history to also scan every past commit for leaked keys.
 Add --fix after editing an inline <script> to refresh that page's CSP hashes."""
 import base64, hashlib, re, subprocess, sys
@@ -46,6 +46,48 @@ for page in PAGES:
         if 'integrity=' not in tag:
             fails.append(f'{page}: CDN script without integrity hash: {tag[:80]}')
 
+# House style: the template patterns removed on 2026-12-01 stay out.
+home = open('index.html', encoding='utf-8').read()
+home = re.sub(r'<script.*?</script>', '', home[home.find('<body'):], flags=re.S)
+for what, pat in {'a label above a heading': r'<p class="[^"]*(?:label|eyebrow)[^"]*">[^<]*</p>\s*<h[1-3]',
+                  'an accent word in a heading': r'<h[1-3][^>]*>[^\n]*<em>',
+                  'a middle dot': '·', 'a stat strip': 'hero-stats', 'a period in a title': r'<h[1-3][^>]*>[^<]*(?<!Co)\.</h',
+                  'a placeholder instead of a label': r'placeholder=', 'filter badges': r'Jump to a kind'}.items():
+    if re.search(pat, home):
+        fails.append(f'index.html: {what} is back')
+if home.count('30–40%') > 3:
+    fails.append('index.html: 30–40% appears more than three times')
+order = re.findall(r'<section class="(\w+)"', home)
+if order[:2] != ['hero', 'work']:
+    fails.append(f'index.html: the work no longer follows the hero ({order})')
+css = open('css/style.css', encoding='utf-8').read()
+for what, pat in {'frosted glass': r'backdrop-filter', 'the green run': r'#3ecf8e',
+                  'a one-off corner radius': r'border-radius: (?!999px|50%|2px|32px|var\(|calc\()', 'negative kerning': r'letter-spacing: -',
+                  'a gradient': r'gradient\(', 'a divider line': r'border-(top|bottom): 1px', 'an untinted gray': r'#(?!ffffff)([0-9a-f]{2})\1\1\b'}.items():
+    if re.search(pat, css):
+        fails.append(f'css/style.css: {what} is back')
+# Motion and touch, after Apple's guidance: hover styles only for a pointer that hovers, no slow or bouncing interface motion.
+plain = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+stack = []
+for rule in re.finditer(r'([^{}]*)\{|\}', plain):
+    if rule.group(0) == '}':
+        stack.pop()
+        continue
+    head = rule.group(1).strip()
+    if ':hover' in head and not any('hover: hover' in h for h in stack):
+        fails.append(f'css/style.css: hover style would stick on touch: {head[:60]}')
+    stack.append(head)
+for line in re.findall(r'transition: [^;]+;', plain):
+    if re.search(r'(?<![\d.])(\.3[1-9]|\.[4-9]\d?|[1-9][\d.]*)s', line):
+        fails.append(f'css/style.css: interface motion over .3s: {line[:60]}')
+if 'back.out' in open('js/motion.js').read():
+    fails.append('js/motion.js: a bounce without a gesture is back')
+
+for page, pat in {'projects/food-affordability/index.html': r'(?i)#faf9f5|#c2410c|Georgia|class="kicker"|class="no"|class="logo"',
+                  'projects/ap-reporting-agent-flow/index.html': r'text-transform:uppercase|fonts\.googleapis|class="eyebrow|radial-gradient|class="crumbs|class="mark|placeholder='}.items():
+    if re.search(pat, open(page, encoding='utf-8').read()):
+        fails.append(f'{page}: an old template style is back')
+
 for f in tracked():
     if not f.endswith(('.html', '.js', '.css', '.json', '.md', '.txt', '.xml', '.py', '.yml')):
         continue
@@ -63,5 +105,5 @@ if '--history' in sys.argv:
         if re.search(pat, log):
             fails.append(f'git history: a past commit contains something like a {name}')
 
-print('\n'.join(fails) or 'All security checks passed.')
+print('\n'.join(fails) or 'All site checks passed.')
 sys.exit(1 if fails else 0)

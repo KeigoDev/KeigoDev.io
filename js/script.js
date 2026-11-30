@@ -189,8 +189,8 @@ if (term && 'IntersectionObserver' in window && !reducedMotion.matches) {
   termObserver.observe(term);
 }
 
-/* Arrival: when an in-page link lands, the section's label is underlined and its heading settles
-   (a featured card gets a violet edge instead). Focus moves there for keyboard users. */
+/* Arrival: when an in-page link lands, the section's heading is underlined and settles
+   (a featured card gets a pink edge instead). Focus moves there for keyboard users. */
 
 function arrive(target) {
   if (!target) {
@@ -210,19 +210,15 @@ function arrive(target) {
     }
     restart(target);
   } else {
-    const label = target.querySelector('.label');
-    if (label) {
-      // Underline only the words, also when the label is centred.
-      const range = document.createRange();
-      range.selectNodeContents(label);
-      const text = range.getBoundingClientRect();
-      const box = label.getBoundingClientRect();
-      label.style.setProperty('--arrive-x', `${text.left - box.left}px`);
-      label.style.setProperty('--arrive-w', `${text.width}px`);
-      restart(label);
-    }
-    const title = target.querySelector('.title');
+    const title = target.querySelector('.title, .hero-title');
     if (title) {
+      // Underline only the words, not the whole column.
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const text = range.getBoundingClientRect();
+      const box = title.getBoundingClientRect();
+      title.style.setProperty('--arrive-x', `${text.left - box.left}px`);
+      title.style.setProperty('--arrive-w', `${text.width}px`);
       restart(title);
     }
   }
@@ -522,13 +518,12 @@ $('#copyEmail').addEventListener('click', async () => {
 
 const FLOWS = {
   // The hero cycles through these, as n8n.io's does: each is typed as a request, built, run, then erased
-  // for the next. Each + (with its "Click here") reveals a further chapter; end: where the + moves to.
+  // for the next. Each + (with its "Add steps") reveals a further chapter; end: where the + moves to.
   hero: [
     // Citi: the weekly APAC run or an ad-hoc ServiceNow request tracked in Jira, then my review of the AI draft, then payment prioritisation and supplier risk.
     {
       w: 1200, h: 470,
       prompt: 'Every Monday, or when an ad-hoc request comes in on ServiceNow, track it in Jira and pull the P2P ledger. Check it for bad rows, refresh the APAC dashboard and send the commentary to the leads on Slack.',
-      chips: ['Refresh report', 'Ad-hoc requests', 'AI commentary'],
       nodes: [
         { id: 'monday', kind: 'trigger', logo: 'n8n', label: 'Every Monday, 7:00', x: 90, y: 100 },
         { id: 'request', kind: 'trigger', logo: 'servicenow', label: 'Ad-hoc request in ServiceNow', x: 90, y: 290 },
@@ -573,7 +568,6 @@ const FLOWS = {
     {
       w: 1200, h: 470,
       prompt: 'Every Monday at 8:00, pull the SEO and analytics numbers, summarise them with Claude and email the CEO a one-page report.',
-      chips: ['CEO report', 'SEO summary', 'Weekly digest'],
       nodes: [
         { id: 'monday', kind: 'trigger', glyph: 'clock', label: 'Every Monday at 8:00', x: 110, y: 200 },
         { id: 'seo', logo: 'seranking', label: 'Pull SEO rankings', x: 300, y: 100 },
@@ -599,7 +593,6 @@ const FLOWS = {
     {
       w: 1200, h: 470,
       prompt: 'When a sales call ends in Close CRM, summarise it with Claude, log it and update the lead status. Interested leads get a follow-up email; the rest go into a sequence.',
-      chips: ['Call logging', 'Lead status', 'CRM automation'],
       nodes: [
         { id: 'call-end', kind: 'trigger', glyph: 'phone', label: 'Sales call ends in Close', x: 100, y: 200 },
         { id: 'notes', logo: 'claude', label: 'Summarise the call', x: 290, y: 100 },
@@ -737,8 +730,8 @@ function addToFlow(view, nodes, wires) {
       button.type = 'button';
       button.setAttribute('aria-label', 'Reveal more of the workflow');
       button.addEventListener('click', () => revealMore(view));
-      // n8n.io's pink "Click here" tag beside the +, pointing visitors at it.
-      makeHtml('span', 'flow-hint', el, 'Click here').setAttribute('aria-hidden', 'true');
+      // A pink tag beside the + says what pressing it does.
+      makeHtml('span', 'flow-hint', el, 'Add steps').setAttribute('aria-hidden', 'true');
       added.push(el);
       return;
     }
@@ -809,8 +802,6 @@ function drawFlow(view) {
     makeHtml('span', 'flow-typed', line, flow.prompt);
     makeHtml('span', 'flow-caret', line);
     box.insertAdjacentHTML('beforeend', '<div class="flow-tools"><svg viewBox="0 0 24 24"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.3 3.3 0 014.7 4.7L10.2 17a1.7 1.7 0 01-2.4-2.4L15.5 7"/></svg><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><span class="flow-send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div>');
-    const chips = makeHtml('div', 'flow-chips', prompt);
-    flow.chips.forEach(chip => makeHtml('span', 'flow-chip', chips, chip));
   }
 }
 
@@ -878,7 +869,7 @@ function fitFlows() {
   });
 }
 
-/* How I work: the canvas shows the steps up to the open one (see the step list below). */
+/* How I work: the canvas dims the steps after the open one (see the step list below). */
 function showMethodStep(step) {
   $$('.flow-view[data-flow="method"] [data-step]').forEach(el => {
     el.classList.toggle('is-later', Number(el.dataset.step) > step);
@@ -913,20 +904,6 @@ window.openMethodStep = openMethodStep;
 $$('.flow-view').forEach(drawFlow);
 fitFlows();
 showMethodStep(1);
-
-/* Tools cloud: one chip per logo in the tool list. It rests as a row; motion.js sets the chips drifting. */
-const cloud = $('.tool-cloud');
-if (cloud) {
-  const seen = new Set();
-  $$('#toolGroups .skill-logo img').forEach(img => {
-    if (seen.has(img.src)) return;
-    seen.add(img.src);
-    const chip = document.createElement('span');
-    chip.append(img.cloneNode());
-    cloud.append(chip);
-  });
-  cloud.classList.add('is-still');
-}
 
 /* Start */
 

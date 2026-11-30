@@ -13,7 +13,7 @@ Citi experience: October 2025–October 2026.
     sitemap.xml
     css/style.css         design tokens, responsive layout and states
     js/script.js          navigation, project slider, website tabs, employer logos, photo viewer, contact
-    js/motion.js          entrances and scroll motion
+    js/motion.js          the hero and How I work workflows, website tour and tab changes
     js/vendor/            GSAP, ScrollTrigger and Lenis
     projects/             one folder per interactive project, each with its own address
       ap-reporting-agent-flow/   the AI agent workflow builder and its n8n workflow file
@@ -59,13 +59,15 @@ need to be published. Working notes (docs/, .impeccable/) stay local and are not
 Edit career dates, project descriptions, and destination links in index.html.
 Edit colors, typography, responsive layouts, and motion in css/style.css.
 Colors and type sizes are tokens at the top of css/style.css (--bg, --ink, --accent, --step-*).
-Design: light and information-first, after n8n.io: bold sans headlines, plain sentence-case labels,
-embossed cards, a numbers row, a "Certified by" logo row, an FAQ and a centred close.
+Design: light and information-first. The work follows the hero, and the main project is the largest thing in it.
+Headings stand alone, groups are made with space instead of lines or boxes, and nothing moves unless it answers the visitor or
+can be paused. Corners come in three kinds: 8px controls, 16px surfaces, round pills; an inner corner is the outer one minus the padding.
 Unique to this site: the live dashboard recording in the project cards, the browser tour of the client
-websites, his own photographs, and the hero network drawn as 26 points, one per tool, clustered by tool group.
-Palette, after n8n.io (light theme): #fafafa ground, grey #f0f0f0 fields, a charcoal #161616 panel for the contact, one pink for what can be acted on (#ffbcca pill buttons with dark text, #cb1861 for links on hover, the workflow run), 16px embossed tiles with a pink hover ring. Labels, dates and headlines stay grey or ink.
-Typefaces: Satoshi for everything (ITF Free Font License); IBM Plex Mono (SIL Open Font License) only for real code
-and URLs: the terminal replay and the browser bar. All stored in assets/fonts/, so they work offline too. The Satoshi files are trimmed
+websites, his own photographs, and the hero workflow.
+Palette: one pink for what can be acted on (#ffbcca buttons with dark pink text, #cb1861 for links on hover) over grays tinted
+blue: #fafbfd ground, #f0f2f7 fields, a #14171f panel for the contact.
+Typefaces: Satoshi for everything (ITF Free Font License); IBM Plex Mono (SIL Open Font License) only for real code:
+the terminal replay. All stored in assets/fonts/, so they work offline too. The Satoshi files are trimmed
 to Latin letters, punctuation and arrows to load faster; the stylesheet also sets size-matched stand-ins
 (Arial) so text does not move when the web fonts arrive.
 Edit interface behavior in js/script.js.
@@ -83,7 +85,7 @@ Every page carries a Content Security Policy (the meta tag after charset). It li
 scripts may come from, plus a fingerprint of each inline <script>. Edit an inline script and the
 browser blocks it until the fingerprint is refreshed, so run these before each push:
 
-    python3 tests/check_site.py           # CSP fingerprints, CDN integrity, leaked keys, debug code
+    python3 tests/check_site.py           # CSP fingerprints, CDN integrity, leaked keys, debug code, house style
     python3 tests/check_site.py --fix     # refresh fingerprints after editing an inline script
     python3 tests/check_site.py --history # also scan every past commit for keys
 

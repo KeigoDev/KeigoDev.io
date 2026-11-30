@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vedD2Rk3XbjN/1g9DWsowehwB38WYLnY7KdUfkTTGR0=' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-N7lpGU68p97Srzzlw5mxw0XgAsH4UTiA1Dn2vcH5QR0=' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="AP Reporting Agent Flow by Matthew Ferrer: an n8n-style AI agent workflow builder that takes a stakeholder report request through seven departments to a formatted Excel workbook.">
 <meta name="author" content="Matthew Ferrer">
@@ -31,39 +31,40 @@
 </script>
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>AP Reporting Agent Flow | Matthew Ferrer</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: n8n-style canvas with department swimlanes in the centre, request trigger form on the left, node inspector on the right, execution log beneath. Charcoal and pink, after n8n.io. */
+@font-face{font-family:'Satoshi';font-weight:400;font-display:swap;src:url('../../assets/fonts/satoshi-400.woff2') format('woff2')}
+@font-face{font-family:'Satoshi';font-weight:700;font-display:swap;src:url('../../assets/fonts/satoshi-700.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-weight:400;font-display:swap;src:url('../../assets/fonts/ibmplexmono-400.woff2') format('woff2')}
+/* Layout: n8n-style canvas with department swimlanes in the centre, request trigger form on the left, node inspector on the right, execution log beneath. Blue-gray and pink. */
 :root{
-  --bg:#161616; --canvas:#1a1a1a; --dot:#303030; --panel:#212121; --panel-2:#262626;
-  --line:#303030; --fg:#fafafa; --muted:#a8a8a8; --faint:#707070;
-  --node:#262626; --node-line:#3d3d3d; --edge:#616161;
-  --accent:#ff91ac; --accent-fg:#161616; --accent-soft:rgba(255,145,172,.16);
-  --red:#e0485b; --ok:#3ccf91; --warn:#f2b44a;
-  --l1:#e0485b; --l2:#8b5cf6; --l3:#4f7cf0; --l4:#3ccf91; --l5:#f2b44a; --l6:#2fb6d4; --l7:#c36ff0;
+  --bg:#14171f; --canvas:#181c25; --panel:#1f232d; --panel-2:#2a303c;
+  --line:#2f3542; --fg:#f1f3f8; --muted:#a9b1c0; --faint:#8a93a5;
+  --node:#2a303c; --node-line:#3d4452; --edge:#5f687a;
+  --accent:#e58da5; --accent-fg:#3a0a1e; --accent-soft:rgba(229,141,165,.16);
+  --red:#d6808c; --ok:#79bd9b; --warn:#d3ae72;
+  --l1:#d6808c; --l2:#9aa6b8; --l3:#8aa0d8; --l4:#79bd9b; --l5:#d3ae72; --l6:#7bb4c6; --l7:#a9b27a;
   --band:rgba(255,255,255,.018);
-  --f-display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;
-  --f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --f-display:"Satoshi","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Satoshi",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   color-scheme:dark;
 }
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
-  --bg:#fafafa; --canvas:#f0f0f0; --dot:#cfcfcf; --panel:#ffffff; --panel-2:#f0f0f0;
-  --line:#d9d9d9; --fg:#161616; --muted:#474747; --faint:#707070;
-  --node:#ffffff; --node-line:#c2c2c2; --edge:#999999;
-  --accent:#cb1861; --accent-fg:#ffffff; --accent-soft:rgba(203,24,97,.10);
-  --red:#c42a40; --ok:#13875a; --warn:#b97800;
-  --l1:#c42a40; --l2:#6a3de0; --l3:#2f5fd6; --l4:#13875a; --l5:#b97800; --l6:#0f8aa6; --l7:#9a44c9;
+  --bg:#eef1f6; --canvas:#e6eaf2; --panel:#fafbfd; --panel-2:#e6eaf2;
+  --line:#d5dae4; --fg:#14171f; --muted:#454c5b; --faint:#5f6778;
+  --node:#ffffff; --node-line:#b9c0ce; --edge:#8a93a5;
+  --accent:#cb1861; --accent-fg:#fff0f5; --accent-soft:rgba(203,24,97,.10);
+  --red:#c42a40; --ok:#13875a; --warn:#8a5a00;
+  --l1:#c42a40; --l2:#52606d; --l3:#2f5fd6; --l4:#13875a; --l5:#b97800; --l6:#0f8aa6; --l7:#667a12;
   --band:rgba(0,0,0,.025); color-scheme:light;
 }}
 :root[data-theme="light"]{
-  --bg:#fafafa; --canvas:#f0f0f0; --dot:#cfcfcf; --panel:#ffffff; --panel-2:#f0f0f0;
-  --line:#d9d9d9; --fg:#161616; --muted:#474747; --faint:#707070;
-  --node:#ffffff; --node-line:#c2c2c2; --edge:#999999;
-  --accent:#cb1861; --accent-fg:#ffffff; --accent-soft:rgba(203,24,97,.10);
-  --red:#c42a40; --ok:#13875a; --warn:#b97800;
-  --l1:#c42a40; --l2:#6a3de0; --l3:#2f5fd6; --l4:#13875a; --l5:#b97800; --l6:#0f8aa6; --l7:#9a44c9;
+  --bg:#eef1f6; --canvas:#e6eaf2; --panel:#fafbfd; --panel-2:#e6eaf2;
+  --line:#d5dae4; --fg:#14171f; --muted:#454c5b; --faint:#5f6778;
+  --node:#ffffff; --node-line:#b9c0ce; --edge:#8a93a5;
+  --accent:#cb1861; --accent-fg:#fff0f5; --accent-soft:rgba(203,24,97,.10);
+  --red:#c42a40; --ok:#13875a; --warn:#8a5a00;
+  --l1:#c42a40; --l2:#52606d; --l3:#2f5fd6; --l4:#13875a; --l5:#b97800; --l6:#0f8aa6; --l7:#667a12;
   --band:rgba(0,0,0,.025); color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -76,48 +77,46 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* header */
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;justify-content:space-between}
 .brand{display:flex;gap:12px;align-items:center;min-width:0}
-.mark{width:38px;height:38px;border-radius:10px;background:var(--accent);display:grid;place-items:center;flex:none}
-.mark svg{width:20px;height:20px;stroke:var(--accent-fg);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 h1{font-family:var(--f-display);font-size:1.32rem;font-weight:700;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .crumb{color:var(--muted);font-size:.82rem;margin:1px 0 0}
 .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:.78rem;font-weight:600;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:var(--panel);font-size:.78rem;font-weight:600;color:var(--muted)}
 .pill i{width:8px;height:8px;border-radius:50%;background:var(--faint)}
 .pill[data-s="running"] i{background:var(--accent);animation:blink 1s infinite}
 .pill[data-s="waiting"] i{background:var(--warn)}
 .pill[data-s="success"] i{background:var(--ok)}
 .pill[data-s="error"] i{background:var(--red)}
 @keyframes blink{50%{opacity:.3}}
-.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 13px;font-weight:600;font-size:.86rem;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
-.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn{border:1px solid transparent;background:var(--panel-2);border-radius:8px;padding:8px 20px;font-weight:600;font-size:.86rem;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+@media (hover:hover) and (pointer:fine){.btn:hover:not(:disabled){border-color:var(--accent)}}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
-.btn.primary:hover:not(:disabled){filter:brightness(1.1)}
+@media (hover:hover) and (pointer:fine){.btn.primary:hover:not(:disabled){filter:brightness(1.1)}}
 .btn.red{background:var(--red);border-color:var(--red);color:#fff}
 select.sm{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 9px;font-size:.84rem}
 
 /* metrics strip */
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.stat{background:var(--panel);padding:10px 14px;min-width:0}
-.stat b{display:block;font-family:var(--f-display);font-size:1.16rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stat span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.stat{background:var(--panel);border-radius:8px;padding:10px 14px;min-width:0}
+.stat b{display:block;font-family:var(--f-display);font-size:1.16rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25}
+.stat span{font-size:.75rem;color:var(--muted)}
 @media (max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:last-child{grid-column:1/-1}}
 
 /* main grid */
 .main{display:grid;grid-template-columns:290px minmax(0,1fr) 380px;gap:14px;align-items:start}
 @media (max-width:1360px){.main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.center{grid-column:1/-1;order:-1}}
 @media (max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0}
-.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.panel{background:var(--panel);border-radius:12px;min-width:0}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
 .ph h2{font-family:var(--f-display);font-size:.98rem;font-weight:600;margin:0}
-.eyebrow{font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ctx{font-size:.75rem;color:var(--muted);font-weight:600}
 .pb{padding:14px}
 
 /* form */
 .form{display:flex;flex-direction:column;gap:11px}
 .field{display:flex;flex-direction:column;gap:4px}
-.field label{font-size:.74rem;font-weight:600;color:var(--muted)}
+.field label{font-size:.75rem;font-weight:600;color:var(--muted)}
 .field input,.field select,.field textarea{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.87rem;width:100%}
 .field textarea{min-height:92px;resize:vertical;line-height:1.45}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -126,18 +125,18 @@ select.sm{border:1px solid var(--line);background:var(--panel);border-radius:8px
 
 /* canvas */
 .center{display:flex;flex-direction:column;gap:14px;min-width:0}
-.shell{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--canvas)}
-.cwrap{height:600px;overflow:auto;cursor:grab;background-color:var(--canvas);background-image:radial-gradient(var(--dot) 1.1px,transparent 1.2px);background-size:22px 22px;touch-action:pan-x pan-y}
+.shell{position:relative;border-radius:12px;overflow:hidden;background:var(--canvas)}
+.cwrap{height:600px;overflow:auto;cursor:grab;background-color:var(--canvas);touch-action:pan-x pan-y}
 .cwrap.drag{cursor:grabbing}
 @media (max-width:820px){.cwrap{height:480px}}
 .sizer{position:relative}
 .inner{position:absolute;left:0;top:0;transform-origin:0 0}
-.lane{position:absolute;left:0;right:0;border-bottom:1px dashed var(--line)}
+.lane{position:absolute;left:0;right:0}
 .lane:nth-child(even){background:var(--band)}
 .lane-l{position:absolute;left:0;top:0;bottom:0;width:158px;padding:14px 12px 0 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
 .lane-l b{font-family:var(--f-display);font-size:.9rem;font-weight:600;display:flex;align-items:center;gap:7px}
 .lane-l b::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--lc)}
-.lane-l small{font-size:.7rem;color:var(--muted);line-height:1.35}
+.lane-l small{font-size:.75rem;color:var(--muted);line-height:1.35}
 svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .edge{fill:none;stroke:var(--edge);stroke-width:2}
 .edge.active{stroke:var(--accent);stroke-dasharray:7 6;animation:flow .6s linear infinite}
@@ -145,26 +144,26 @@ svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .edge.back{stroke-dasharray:4 5;opacity:.55}
 .edge.back.active{opacity:1;stroke:var(--warn);animation:flow .6s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-13}}
-.elabel{font-family:var(--f-mono);font-size:10.5px;fill:var(--muted)}
+.elabel{font-size:12px;fill:var(--muted)}
 .edot{fill:var(--canvas);stroke:var(--edge);stroke-width:2}
 
 .node{position:absolute;width:150px;height:60px;border-radius:10px;background:var(--node);border:1.5px solid var(--node-line);display:flex;align-items:center;gap:10px;padding:0 10px;cursor:pointer;text-align:left;transition:border-color .2s,box-shadow .2s}
-.node:hover{border-color:var(--muted)}
+@media (hover:hover) and (pointer:fine){.node:hover{border-color:var(--muted)}}
 .node[data-type="trigger"]{border-radius:30px 10px 10px 30px;padding-left:12px}
 .node[data-type="end"]{border-radius:10px 30px 30px 10px}
-.node .tile{width:36px;height:36px;border-radius:8px;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--lc) 18%,transparent);color:var(--lc)}
+.node .tile{width:36px;height:36px;border-radius:8px;flex:none;display:grid;place-items:center;color:var(--lc)}
 .node .tile svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .node .t{min-width:0;display:flex;flex-direction:column}
 .node .t b{font-size:.8rem;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.node .t small{font-size:.68rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.node .tag{position:absolute;left:10px;top:-17px;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.08em;color:var(--accent);font-weight:500}
+.node .t small{font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .tag{position:absolute;left:10px;top:-19px;font-size:12px;color:var(--accent);font-weight:500}
 .node[data-type="human"] .tag{color:var(--warn)}
 .node::before,.node::after{content:"";position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--node);border:1.5px solid var(--node-line)}
 .node::before{left:-6px}.node::after{right:-6px}
 .node[data-type="trigger"]::before,.node[data-type="end"]::after{display:none}
 .node .badge{position:absolute;right:-9px;top:-9px;width:20px;height:20px;border-radius:50%;display:none;place-items:center}
 .node .badge svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.node .count{position:absolute;left:0;right:0;bottom:-19px;text-align:center;font-family:var(--f-mono);font-size:10.5px;color:var(--ok);display:none}
+.node .count{position:absolute;left:0;right:0;bottom:-19px;text-align:center;font-size:12px;color:var(--ok);display:none}
 .node.sel{box-shadow:0 0 0 3px var(--accent-soft);border-color:var(--accent)}
 .node.running{border-color:var(--accent);animation:glow 1.1s ease-in-out infinite}
 .node.running .badge{display:grid;border:2.5px solid var(--accent-soft);border-top-color:var(--accent);animation:spin .8s linear infinite;background:var(--node)}
@@ -181,9 +180,9 @@ svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 
 .zoom{position:absolute;left:12px;bottom:12px;display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px}
 .zoom button{width:30px;height:28px;border:0;background:transparent;border-radius:6px;cursor:pointer;font-weight:600}
-.zoom button:hover{background:var(--panel-2)}
-.zoom span{font-family:var(--f-mono);font-size:11px;color:var(--muted);align-self:center;padding:0 6px;min-width:46px;text-align:center}
-.legend{position:absolute;right:12px;bottom:12px;display:flex;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:.72rem;color:var(--muted)}
+@media (hover:hover) and (pointer:fine){.zoom button:hover{background:var(--panel-2)}}
+.zoom span{font-size:12px;color:var(--muted);align-self:center;padding:0 6px;min-width:46px;text-align:center}
+.legend{position:absolute;right:12px;bottom:12px;display:flex;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:.75rem;color:var(--muted)}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 @media (max-width:820px){.legend{display:none}}
 
@@ -193,9 +192,9 @@ svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .approve .acts{display:flex;gap:8px;flex-wrap:wrap}
 
 /* log */
-.log{list-style:none;margin:0;padding:8px 0;height:200px;overflow:auto;font-family:var(--f-mono);font-size:11.8px}
+.log{list-style:none;margin:0;padding:8px 0;height:200px;overflow:auto;font-family:var(--f-mono);font-size:12px}
 .log li{display:grid;grid-template-columns:62px 118px minmax(0,1fr);gap:10px;padding:3px 14px}
-.log li:hover{background:var(--panel-2)}
+@media (hover:hover) and (pointer:fine){.log li:hover{background:var(--panel-2)}}
 .log time{color:var(--faint);font-variant-numeric:tabular-nums}
 .log .who{color:var(--lc,var(--muted));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .log .msg{color:var(--fg);overflow-wrap:anywhere}
@@ -207,15 +206,15 @@ svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 
 /* inspector */
 .insp-head{display:flex;gap:11px;align-items:center;min-width:0}
-.insp-head .tile{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--lc) 18%,transparent);color:var(--lc);flex:none}
+.insp-head .tile{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--lc);flex:none}
 .insp-head .tile svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .insp-head h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip{font-family:var(--f-mono);font-size:10px;padding:2px 7px;border-radius:5px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip{font-size:12px;padding:2px 7px;border-radius:8px;background:var(--panel-2);color:var(--muted);white-space:nowrap}
 .chip.st-success{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
 .chip.st-running{color:var(--accent);border-color:var(--accent)}
 .chip.st-waiting{color:var(--warn);border-color:var(--warn)}
 .chip.st-error{color:var(--red);border-color:var(--red)}
-.tabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs{display:flex;gap:2px;padding:0 10px;overflow-x:auto;scrollbar-width:none}
 .tabs button{border:0;background:none;padding:10px 10px 9px;font-size:.82rem;font-weight:600;color:var(--muted);cursor:pointer;flex:none;border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
 .ibody{padding:14px;max-height:620px;overflow:auto;display:flex;flex-direction:column;gap:12px}
@@ -228,14 +227,14 @@ svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .meta{display:flex;flex-wrap:wrap;gap:6px}
 .kv{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:6px 12px;font-size:.83rem;margin:0}
 .kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-pre.json{margin:0;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:var(--f-mono);font-size:11.5px;line-height:1.55;overflow:auto;max-height:420px;white-space:pre}
+pre.json{margin:0;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:var(--f-mono);font-size:12px;line-height:1.55;overflow:auto;max-height:420px;white-space:pre}
 pre.json .k{color:var(--accent)} pre.json .s{color:var(--ok)} pre.json .n{color:var(--warn)} pre.json .b{color:var(--red)}
 .tblw{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
-table.mini{border-collapse:collapse;width:100%;font-size:11.5px;font-variant-numeric:tabular-nums}
+table.mini{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
 table.mini th,table.mini td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-table.mini th{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--panel-2);position:sticky;top:0}
+table.mini th{text-transform:capitalize;font-size:12px;color:var(--muted);background:var(--panel-2);position:sticky;top:0}
 table.mini td.num{text-align:right}
-.band{font-family:var(--f-mono);font-size:10px;padding:1px 6px;border-radius:4px}
+.band{font-size:12px;padding:1px 6px;border-radius:4px}
 .band.Healthy{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
 .band.Watch{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
 .band.AtRisk{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
@@ -243,25 +242,27 @@ table.mini td.num{text-align:right}
 .sum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sum div{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
 .sum b{display:block;font-family:var(--f-display);font-size:1.05rem;font-variant-numeric:tabular-nums}
-.sum span{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.sum span{font-size:.75rem;color:var(--muted)}
 .sheets{display:flex;flex-wrap:wrap;gap:6px}
-.sheets span{font-family:var(--f-mono);font-size:11px;padding:4px 8px;border-radius:6px 6px 0 0;border:1px solid var(--line);border-bottom:2px solid var(--ok);background:var(--panel-2)}
+.sheets span{font-size:12px;padding:4px 8px;border-radius:6px 6px 0 0;border:1px solid var(--line);border-bottom:2px solid var(--ok);background:var(--panel-2)}
 .foot{color:var(--faint);font-size:.75rem;margin:0}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* builder additions */
-.cbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
-.cbar label{font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.cbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 12px;background:var(--panel)}
+.cbar label{font-size:.75rem;color:var(--muted);font-weight:600}
 .cbar input.wfname{background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;font-family:var(--f-display);font-weight:600;font-size:.98rem;min-width:0;flex:1 1 180px;max-width:360px}
-.cbar input.wfname:hover,.cbar input.wfname:focus{border-color:var(--line);background:var(--panel-2)}
+.cbar input.wfname:focus{border-color:var(--line);background:var(--panel-2)}
+@media (hover:hover) and (pointer:fine){.cbar input.wfname:hover{border-color:var(--line);background:var(--panel-2)}}
 .cbar .sp{flex:1}
-.cbar .count-chip{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.cbar .count-chip{font-size:12px;color:var(--muted)}
 .btn.sm{padding:6px 10px;font-size:.8rem}
 .btn.ghost{background:transparent}
 .btn.danger{color:var(--red)}
 .btn.danger.armed{background:var(--red);border-color:var(--red);color:#fff}
 .plus{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:7px;border:1.5px dashed var(--edge);background:var(--canvas);color:var(--muted);font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;opacity:.55;transition:opacity .15s,border-color .15s,color .15s;padding:0}
-.plus:hover,.plus:focus-visible{opacity:1;border-color:var(--accent);color:var(--accent);border-style:solid}
+.plus:focus-visible{opacity:1;border-color:var(--accent);color:var(--accent);border-style:solid}
+@media (hover:hover) and (pointer:fine){.plus:hover{opacity:1;border-color:var(--accent);color:var(--accent);border-style:solid}}
 .plus.tail{width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:9px;font-size:18px;opacity:.85}
 .locked .plus{display:none}
 .node.off{opacity:.42;border-style:dashed}
@@ -273,7 +274,7 @@ table.mini td.num{text-align:right}
 .node.running .warnb,.node.success .warnb,.node.error .warnb{display:none}
 .edge.off{stroke-dasharray:3 5;opacity:.5}
 
-.ltabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--line)}
+.ltabs{display:flex;gap:2px;padding:0 10px}
 .ltabs button{border:0;background:none;padding:12px 10px 10px;font-size:.84rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 .ltabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
 .section-t{font-family:var(--f-display);font-size:.9rem;font-weight:600;margin:4px 0 2px}
@@ -282,12 +283,13 @@ table.mini td.num{text-align:right}
 .lane-row .sw{width:22px;height:22px;border-radius:6px;border:0;cursor:pointer;margin-top:3px}
 .lane-row .fields{display:flex;flex-direction:column;gap:4px;min-width:0}
 .lane-row input{background:transparent;border:1px solid transparent;border-radius:6px;padding:3px 6px;width:100%;min-width:0}
-.lane-row input:hover,.lane-row input:focus{border-color:var(--line);background:var(--panel)}
+.lane-row input:focus{border-color:var(--line);background:var(--panel)}
+@media (hover:hover) and (pointer:fine){.lane-row input:hover{border-color:var(--line);background:var(--panel)}}
 .lane-row input.nm{font-weight:600;font-size:.86rem}
 .lane-row input.sb{font-size:.75rem;color:var(--muted)}
 .lane-row .ops{display:flex;gap:2px}
 .icb{width:26px;height:26px;border-radius:6px;border:1px solid transparent;background:transparent;cursor:pointer;color:var(--muted);display:grid;place-items:center;padding:0}
-.icb:hover:not(:disabled){border-color:var(--line);color:var(--fg)}
+@media (hover:hover) and (pointer:fine){.icb:hover:not(:disabled){border-color:var(--line);color:var(--fg)}}
 .icb:disabled{opacity:.3;cursor:not-allowed}
 .icb svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btnrow{display:flex;flex-wrap:wrap;gap:6px}
@@ -296,21 +298,22 @@ table.mini td.num{text-align:right}
 .settings{display:flex;flex-direction:column;gap:11px;border:0;margin:0;padding:0;min-width:0}
 .settings textarea{min-height:76px}
 .issue-box{border:1px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:8px;padding:8px 10px;font-size:.8rem}
-.live-tag{font-family:var(--f-mono);font-size:9.5px;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+.live-tag{font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:1px}
 
 .modal{position:fixed;inset:0;z-index:30;background:rgba(5,8,20,.55);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.sheet{width:min(560px,100%);max-height:min(640px,100%);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden}
+.sheet{width:min(560px,100%);max-height:min(640px,100%);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(20,23,31,.12),0 8px 24px rgba(20,23,31,.16),0 32px 64px rgba(20,23,31,.2);overflow:hidden}
 .sheet .pb{overflow:auto;display:flex;flex-direction:column;gap:12px}
 .sheet input.search{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
-.kgroup h3{font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:2px 0 6px;font-weight:600}
+.kgroup h3{font-size:.75rem;color:var(--muted);margin:2px 0 6px;font-weight:600}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
-.kitem{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--panel-2);border-radius:9px;padding:8px 10px;cursor:pointer;min-width:0}
-.kitem:hover,.kitem:focus-visible{border-color:var(--accent)}
-.kitem .tile{width:30px;height:30px;border-radius:7px;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--lc) 18%,transparent);color:var(--lc)}
+.kitem{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid transparent;background:var(--panel-2);border-radius:9px;padding:8px 10px;cursor:pointer;min-width:0}
+.kitem:focus-visible{border-color:var(--accent)}
+@media (hover:hover) and (pointer:fine){.kitem:hover{border-color:var(--accent)}}
+.kitem .tile{width:30px;height:30px;border-radius:7px;flex:none;display:grid;place-items:center;color:var(--lc)}
 .kitem .tile svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .kitem span{display:flex;flex-direction:column;min-width:0}
 .kitem b{font-size:.82rem}
-.kitem small{font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kitem small{font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:9px;font-size:.84rem;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100% - 32px)}
 .approve input{flex:1 1 100%;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.84rem}
 
@@ -321,18 +324,40 @@ table.mini td.num{text-align:right}
 .field input[type=date]::-webkit-calendar-picker-indicator{margin-left:2px;padding:0;opacity:.7;cursor:pointer}
 .field input[type=date]::-webkit-datetime-edit{padding:0}
 
-.crumbs ol{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 4px;padding:0;list-style:none;font-size:.8rem;color:var(--muted)}.crumbs li+li::before{content:"/";margin-right:4px;color:var(--faint)}.crumbs a{color:var(--accent);font-weight:600;text-decoration:none}.crumbs a:hover{text-decoration:underline}
+.back{display:inline-block;padding-block:3px;color:var(--accent);font-size:.8rem;font-weight:600}
+.plus::after{content:"";position:absolute;inset:-9px}
+.btnrow .danger{flex-basis:auto;margin:28px 0 0 auto}
+.btnrow:has(.danger)::after{content:"";order:1;flex-basis:100%}
+.btnrow .danger{order:2}
+.fb{display:flex;flex:1 1 100%;flex-direction:column;gap:4px;font-size:.8rem;font-weight:600;color:var(--muted)}
+.log .empty .btn{display:inline-flex;margin-top:12px;font-family:var(--f-body)}
+table.mini th.num{text-align:right}
+html{-webkit-tap-highlight-color:transparent}
+button,a,select,summary{touch-action:manipulation}
+.btn:active:not(:disabled),.kitem:active,.icb:active:not(:disabled){scale:.96;transition:scale .1s cubic-bezier(.23,1,.32,1)}
+.btn{transition:scale .2s cubic-bezier(.23,1,.32,1)}
+/* Fingers: 44px targets, and 16px fields so a phone does not zoom in on focus */
+@media (pointer:coarse){
+.btn,.btn.sm,select.sm,.field input:not([type=checkbox]),.field select,.ltabs button,.tabs button,.kitem,.zoom button,.icb,.cbar input.wfname,.approve input,.sheet input.search{min-height:44px;height:auto}
+.icb{width:44px}
+.field input,.field select,.field textarea,select.sm,.cbar input.wfname,.approve input,.sheet input.search{font-size:16px}
+.chk{min-height:44px}
+select.sm,.field select{appearance:none;height:44px;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:right 17px center,right 12px center;background-size:5px 5px;background-repeat:no-repeat}
+.zoom button{width:auto;min-width:44px}
+.back{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.chk input{width:22px;height:22px}
+.crumb a{display:inline-flex;align-items:center;min-height:44px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <div class="mark" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="4" cy="10" r="2"/><circle cx="16" cy="4" r="2"/><circle cx="16" cy="16" r="2"/><path d="M6 10h3c2 0 2-6 5-6M9 10c2 0 2 6 5 6"/></svg></div>
       <div style="min-width:0">
-        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../">Portfolio</a></li><li><a href="../../#p-agentflow">Projects</a></li><li aria-current="page">AP Reporting Agent Flow</li></ol></nav>
+        <a class="back" href="../../#p-agentflow">Back to the portfolio</a>
         <h1>AP Reporting Agent Flow</h1>
-        <p class="crumb">Business Planning &amp; Analytics · Build your own agent workflow from stakeholder request to Excel report</p>
+        <p class="crumb">Business Planning &amp; Analytics. Build your own agent workflow from stakeholder request to Excel report</p>
       </div>
     </div>
     <div class="actions">
@@ -349,7 +374,7 @@ table.mini td.num{text-align:right}
     <div class="stat"><span>SLA due</span><b id="mSla">–</b></div>
     <div class="stat"><span>Rows processed</span><b id="mRows">–</b></div>
     <div class="stat"><span>Run time</span><b id="mTime">–</b></div>
-    <div class="stat"><span>Nodes · AI agents</span><b id="mNodes">–</b></div>
+    <div class="stat"><span>Nodes</span><b id="mNodes">–</b></div>
   </section>
 
   <div class="main">
@@ -359,7 +384,6 @@ table.mini td.num{text-align:right}
         <button role="tab" type="button" data-ltab="build" aria-selected="false">Builder</button>
       </div>
       <form class="pb form" id="reqForm">
-        <div class="eyebrow">Trigger input</div>
         <div class="field"><label for="fName">Requested by</label><input id="fName" value="Head of Vendor Operations"></div>
         <div class="field"><label for="fDept">Department</label>
           <select id="fDept"><option>Banking Services</option><option>Senior Management</option><option>Office of the CEO</option><option>Treasury</option></select></div>
@@ -424,19 +448,19 @@ table.mini td.num{text-align:right}
           <div class="legend"><span><i style="background:var(--accent)"></i>AI agent</span><span><i style="background:var(--warn)"></i>Human / needs input</span><span><i style="background:var(--ok)"></i>Completed</span></div>
           <div class="approve" id="approve" hidden>
             <p><b id="apTitle">Manager review waiting</b><span id="apTxt">The workbook is ready for sign-off.</span></p>
-            <input id="apFb" placeholder="Feedback if sending back, e.g. add a business-unit split" aria-label="Reviewer feedback">
+            <label class="fb">Feedback, if you send it back<input id="apFb"></label>
             <div class="acts"><button class="btn" type="button" id="apBack">Send back</button><button class="btn primary" type="button" id="apOk">Approve</button></div>
           </div>
         </div>
       </div>
       <section class="panel">
-        <div class="ph"><div><div class="eyebrow">Executions</div><h2>Run log</h2></div><span class="chip" id="execId">No runs yet</span></div>
-        <ol class="log" id="log"><li class="empty">Press Execute workflow to send the request through each department.</li></ol>
+        <div class="ph"><div><h2>Run log</h2></div><span class="chip" id="execId">No runs yet</span></div>
+        <ol class="log" id="log"><li class="empty">No runs yet. A run sends the request through each department.<br><button class="btn sm" type="button" data-run>Execute workflow</button></li></ol>
       </section>
     </div>
 
     <aside class="panel" id="insp">
-      <div class="ph"><div class="insp-head"><div class="tile" id="iTile"></div><div style="min-width:0"><div class="eyebrow" id="iLane">Lane</div><h2 id="iTitle">Node</h2></div></div><span class="chip" id="iState">idle</span></div>
+      <div class="ph"><div class="insp-head"><div class="tile" id="iTile"></div><div style="min-width:0"><div class="ctx" id="iLane">Lane</div><h2 id="iTitle">Node</h2></div></div><span class="chip" id="iState">idle</span></div>
       <div class="tabs" role="tablist">
         <button role="tab" type="button" data-tab="set" aria-selected="true">Settings</button>
         <button role="tab" type="button" data-tab="resp" aria-selected="false">Response</button>
@@ -451,8 +475,8 @@ table.mini td.num{text-align:right}
 
 <div class="modal" id="picker" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pkTitle">
-    <div class="ph"><div><div class="eyebrow" id="pkWhere">Insert</div><h2 id="pkTitle">Add a node</h2></div><button class="btn sm" type="button" id="pkClose">Close</button></div>
-    <div class="pb"><input class="search" id="pkSearch" placeholder="Search nodes, e.g. agent, filter, alert" aria-label="Search nodes"><div id="pkList" style="display:flex;flex-direction:column;gap:12px"></div></div>
+    <div class="ph"><div><div class="ctx" id="pkWhere">Insert</div><h2 id="pkTitle">Add a node</h2></div><button class="btn sm" type="button" id="pkClose">Close</button></div>
+    <div class="pb"><label class="fb">Search nodes<input class="search" id="pkSearch"></label><div id="pkList" style="display:flex;flex-direction:column;gap:12px"></div></div>
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -536,7 +560,7 @@ const KINDS={
    role:'You are the PMO intake analyst for Business Planning & Analytics. You classify incoming report requests and extract the scope.',
    task:'Read the stakeholder message. Confirm report type, region, period, aging threshold, priority and any deadline. Flag anything ambiguous.',
    desc:'Reads the free-text message and turns it into a report spec.'},
- logic_sla:{cat:'Logic',type:'logic',title:'SLA Router',sub:'Switch · priority',icon:'branch',lane:'Intake & PMO',provides:['sla'],
+ logic_sla:{cat:'Logic',type:'logic',title:'SLA Router',sub:'Switch by priority',icon:'branch',lane:'Intake & PMO',provides:['sla'],
    params:[P('standard_days','Standard SLA (business days)','number',3),P('urgent_days','Urgent SLA (business days)','number',0)],
    desc:'Switch node that sets the due date from the request priority.'},
  agent_sql:{cat:'AI Agent',type:'agent',title:'SQL Extract Agent',sub:'AP ledger query',icon:'db',lane:'Data Engineering',provides:['rows'],
@@ -546,7 +570,7 @@ const KINDS={
    desc:'Writes and runs a read-only SQL query against the AP ledger.'},
  op_fx:{cat:'Data',type:'op',title:'FX Normalize',sub:'Merge rates → USD',icon:'swap',lane:'Data Engineering',needs:['rows'],provides:['usd'],
    desc:'Joins month-end FX rates and converts every invoice to USD.'},
- agent_dq:{cat:'AI Agent',type:'agent',title:'Validation Agent',sub:'Nulls · dupes · recon',icon:'shield',lane:'Data Quality',needs:['rows'],provides:['dq'],
+ agent_dq:{cat:'AI Agent',type:'agent',title:'Validation Agent',sub:'Nulls, dupes, recon',icon:'shield',lane:'Data Quality',needs:['rows'],provides:['dq'],
    role:'You are a data quality analyst. You protect senior management from wrong numbers.',
    task:'Check uniqueness, completeness and validity. Fix safe issues, exclude unsafe ones, and reconcile control totals.',
    params:[P('impute_terms','Impute missing due date (+days)','number',30)],
@@ -587,7 +611,7 @@ const KINDS={
 const NEED_MSG={request:'Needs a trigger.',rows:'Needs invoice rows. Add a SQL Extract Agent before this node.',usd:'Needs USD amounts. Add FX Normalize after the SQL Extract Agent.',ins:'Needs KPIs. Add an Insights Agent before this node.'};
 
 /* ---------- workflow model ---------- */
-const TEMPLATE_LANES=[['Stakeholders','Banking Services · Sr. Mgmt · CEO office'],['Intake & PMO','Request triage, SLA, distribution'],['Data Engineering','AP ledger, supplier master, FX'],['Data Quality','Validation & reconciliation'],['Analytics','KPIs, aging, narrative'],['Reporting & BI','Excel workbook build'],['Management Review','Sign-off before release']];
+const TEMPLATE_LANES=[['Stakeholders','Banking Services, Sr. Mgmt, CEO office'],['Intake & PMO','Request triage, SLA, distribution'],['Data Engineering','AP ledger, supplier master, FX'],['Data Quality','Validation & reconciliation'],['Analytics','KPIs, aging, narrative'],['Reporting & BI','Excel workbook build'],['Management Review','Sign-off before release']];
 const TEMPLATE_KINDS=['trigger_form','agent_intake','logic_sla','agent_sql','op_fx','agent_dq','agent_insights','op_excel','human_approval','agent_dist','end_delivered'];
 function makeNode(kind,laneId){const K=KINDS[kind];const params={};(K.params||[]).forEach(p=>params[p.key]=p.def);return{uid:uid(),kind,name:K.title,lane:laneId,role:K.role||'',task:K.task||'',params,disabled:false}}
 function template(){const lanes=TEMPLATE_LANES.map(([name,sub],i)=>({id:'L'+(i+1),name,sub,color:i}));
@@ -624,7 +648,7 @@ function renderCanvas(){
   let h='';
   WF.lanes.forEach((l,i)=>{h+=`<div class="lane" style="top:${i*LH}px;height:${LH}px;--lc:var(${COLORS[l.color%COLORS.length]})"><div class="lane-l"><b>${esc(l.name)}</b><small>${esc(l.sub)}</small></div></div>`});
   h+=`<svg class="edges" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" id="edges"></svg>`;
-  N.forEach((n,i)=>{const K=KINDS[n.kind],p=pos(i,n);const tag=K.type==='agent'?(K.custom?'CUSTOM AGENT':'AI AGENT'):K.type==='human'?'HUMAN STEP':'';
+  N.forEach((n,i)=>{const K=KINDS[n.kind],p=pos(i,n);const tag=K.type==='agent'?(K.custom?'Custom agent':'AI agent'):K.type==='human'?'Human step':'';
     h+=`<button type="button" class="node${n.disabled?' off':''}${issues[n.uid]?' issue':''}" id="n-${n.uid}" data-uid="${n.uid}" data-type="${K.type}" style="left:${p.x}px;top:${p.y}px;--lc:var(${laneColor(n)})" aria-label="${esc(n.name)}"${issues[n.uid]?` title="${esc(issues[n.uid])}"`:''}>${tag?`<span class="tag">${tag}</span>`:''}<span class="tile"><svg viewBox="0 0 20 20">${IC[K.icon]}</svg></span><span class="t"><b>${esc(n.name)}</b><small>${esc(K.sub)}</small></span><span class="warnb">${WARN_IC}</span><span class="badge"></span><span class="count"></span></button>`});
   // plus buttons between nodes and after the last
   N.forEach((n,i)=>{const a=pos(i,n);if(i<N.length-1){const b=pos(i+1,N[i+1]);h+=`<button type="button" class="plus" data-after="${i}" style="left:${(a.x+NW+b.x)/2}px;top:${(a.y+b.y)/2+NH/2}px" aria-label="Insert node after ${esc(n.name)}">+</button>`}
@@ -645,7 +669,7 @@ function renderCanvas(){
   const sel=$('#n-'+selected);if(sel)sel.classList.add('sel');
   setScale(scale);
   const agents=N.filter(n=>KINDS[n.kind].type==='agent'&&!n.disabled).length;
-  $('#mNodes').textContent=`${N.length} · ${agents}`;$('#wfCount').textContent=`${N.length} nodes · ${WF.lanes.length} departments`;
+  $('#mNodes').textContent=`${N.length}, ${agents} AI`;$('#wfCount').textContent=`${N.length} nodes, ${WF.lanes.length} departments`;
   const sla=N.find(n=>n.kind==='logic_sla'&&!n.disabled);$('#mSlaRule').textContent=sla?`${sla.params.standard_days} business days`:'3 business days (default)';
 }
 function setScale(s){scale=Math.min(1.25,Math.max(.3,s));inner.style.transform=`scale(${scale})`;sizer.style.width=W*scale+'px';sizer.style.height=H*scale+'px';$('#zLbl').textContent=Math.round(scale*100)+'%'}
@@ -711,6 +735,7 @@ function paint(u,s,count){const el=$('#n-'+u);if(!el)return;el.classList.remove(
 function setNode(u,s,count){state[u]=s||'idle';paint(u,s,count);if(selected===u)renderInspector()}
 function edge(i,s){const e=$('#e-'+i);if(!e)return;e.classList.remove('active','done');if(s)e.classList.add(s)}
 const T=()=>((performance.now()-runT0)/1000).toFixed(1)+'s';
+$('#log').addEventListener('click',e=>{if(e.target.closest('[data-run]'))$('#runBtn').click()});
 function log(n,msg,cls){const l=$('#log');const e=l.querySelector('.empty');if(e)e.remove();const li=document.createElement('li');if(cls)li.className=cls;li.style.setProperty('--lc',`var(${laneColor(n)})`);
   li.innerHTML=`<time>${T()}</time><span class="who"></span><span class="msg"></span>`;li.querySelector('.who').textContent=n.name;li.querySelector('.msg').textContent=msg;l.appendChild(li);l.scrollTop=l.scrollHeight}
 function readForm(){return{requested_by:$('#fName').value.trim()||'Stakeholder',department:$('#fDept').value,report_type:$('#fType').value,region:$('#fRegion').value,date_from:$('#fFrom').value,date_to:$('#fTo').value,period_days:daysBetween($('#fFrom').value,$('#fTo').value),priority:$('#fPrio').value,aging_threshold_days:Math.max(0,+$('#fThr').value||0),message:$('#fNotes').value.trim()}}
@@ -918,7 +943,7 @@ async function execute(){
         if(ctx.agentNotes.length)ctx.agentNotes=ctx.agentNotes.filter(a=>WF.nodes.findIndex(x=>x.uid===a.uid)<res.target);
         i=res.target-1}}
     setPill('success','Succeeded');
-  }catch(e){setPill('error','Failed · see log')}
+  }catch(e){setPill('error','Failed, see log')}
   clearInterval(clock);$('#mTime').textContent=T();
   running=false;document.body.classList.remove('locked');$('#shell').classList.remove('locked');$('#runBtn').disabled=false;$('#resetBtn').disabled=false;$('#runBtn').querySelector('span').textContent='Run again';
   $('#dlBtn').disabled=!(downloads&&wbBuf);
@@ -927,7 +952,7 @@ async function execute(){
 }
 function clearRun(full){if(running)return;Object.keys(state).forEach(k=>delete state[k]);
   ctx=null;wbBuf=null;$('#approve').hidden=true;$('#dlBtn').disabled=true;
-  $('#log').innerHTML='<li class="empty">Press Execute workflow to send the request through each department.</li>';
+  $('#log').innerHTML='<li class="empty">No runs yet. A run sends the request through each department.<br><button class="btn sm" type="button" data-run>Execute workflow</button></li>';
   ['#mSla','#mRows','#mTime'].forEach(x=>$(x).textContent='–');$('#execId').textContent='No runs yet';setPill('idle','Idle');
   document.querySelectorAll('.node').forEach(el=>paint(el.dataset.uid,null));document.querySelectorAll('.edge').forEach(e=>e.classList.remove('active','done'))}
 $('#runBtn').onclick=execute;
@@ -939,7 +964,7 @@ function jsonHTML(obj){
   const raw=JSON.stringify(trimmed,null,2);const re=/("(?:\\.|[^"\\])*")(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false|null)\b/g;
   let out='',last=0,m;while((m=re.exec(raw))){out+=esc(raw.slice(last,m.index));if(m[1])out+=m[2]?`<span class="k">${esc(m[1])}</span>${m[2]}`:`<span class="s">${esc(m[1])}</span>`;else if(m[3])out+=`<span class="n">${m[3]}</span>`;else out+=`<span class="b">${m[4]}</span>`;last=re.lastIndex}
   return out+esc(raw.slice(last))}
-function tableHTML(rows,cols,money=[]){if(!rows||!rows.length)return'';return`<div class="tblw"><table class="mini"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,8).map(r=>`<tr>${cols.map(c=>{const v=r[c];if(c==='band')return`<td><span class="band ${String(v).replace(/\s/g,'')}">${esc(v)}</span></td>`;return`<td class="${typeof v==='number'?'num':''}">${v==null?'–':money.includes(c)?usd(v):esc(v)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>${rows.length>8?`<p class="note">Showing 8 of ${rows.length}.</p>`:''}`}
+function tableHTML(rows,cols,money=[]){if(!rows||!rows.length)return'';return`<div class="tblw"><table class="mini"><thead><tr>${cols.map(c=>`<th class="${rows.some(r=>typeof r[c]==='number')?'num':''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,8).map(r=>`<tr>${cols.map(c=>{const v=r[c];if(c==='band')return`<td><span class="band ${String(v).replace(/\s/g,'')}">${esc(v)}</span></td>`;return`<td class="${typeof v==='number'?'num':''}">${v==null?'–':money.includes(c)?usd(v):esc(v)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>${rows.length>8?`<p class="note">Showing 8 of ${rows.length}.</p>`:''}`}
 function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t))}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{setTab(b.dataset.tab);renderInspector()});
 function select(u,user){selected=u;document.querySelectorAll('.node').forEach(el=>el.classList.toggle('sel',el.dataset.uid===u));if(user&&!running&&!(ctx&&ctx.results[u])&&tab!=='set')setTab('set');renderInspector()}
@@ -949,8 +974,8 @@ function settingsHTML(n,i){const K=KINDS[n.kind];let h=`<fieldset class="setting
   if(issues[n.uid])h+=`<div class="issue-box">${esc(issues[n.uid])}</div>`;
   h+=fld('Node name','s_name',`<input id="s_name" value="${esc(n.name)}">`);
   h+=fld('Department','s_lane',`<select id="s_lane">${WF.lanes.map(l=>`<option value="${l.id}"${l.id===n.lane?' selected':''}>${esc(l.name)}</option>`).join('')}</select>`);
-  if(K.type==='agent'){h+=fld('Agent role','s_role',`<textarea id="s_role" placeholder="Who is this agent? e.g. You are a Treasury risk analyst.">${esc(n.role)}</textarea>`);
-    h+=fld('Task / instructions','s_task',`<textarea id="s_task" placeholder="What should it do with the data upstream?">${esc(n.task)}</textarea>`);
+  if(K.type==='agent'){h+=fld('Agent role','s_role',`<textarea id="s_role">${esc(n.role)}</textarea>`);
+    h+=fld('Task / instructions','s_task',`<textarea id="s_task">${esc(n.task)}</textarea>`);
     h+=`<p class="hint">${sampleFn?(liveOn()?'Live Claude writes this agent’s reply from the role and task above.':'Live Claude is off in the Builder tab; scripted replies are used.'):'Live replies run in the Claude version of this page; scripted replies are used here.'}</p>`}
   (K.params||[]).forEach(p=>{const v=n.params[p.key]??p.def,id='p_'+p.key;
     h+=fld(esc(p.label),id,p.type==='select'?`<select id="${id}" data-p="${p.key}">${p.options.map(o=>`<option${o==v?' selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input id="${id}" data-p="${p.key}" type="${p.type==='number'?'number':'text'}" value="${esc(v)}"${p.type==='number'?' min="0"':''}>`)});
@@ -974,8 +999,8 @@ function renderInspector(){
   let i=WF.nodes.findIndex(x=>x.uid===selected);if(i<0){i=0;selected=WF.nodes[0].uid}
   const n=WF.nodes[i],K=KINDS[n.kind],r=ctx&&ctx.results[n.uid],st=state[n.uid]||'idle';
   const tile=$('#iTile');tile.style.setProperty('--lc',`var(${laneColor(n)})`);tile.innerHTML=`<svg viewBox="0 0 20 20">${IC[K.icon]}</svg>`;
-  $('#iLane').textContent=`${laneOf(n).name} · ${K.cat}`;$('#iTitle').textContent=n.name;
-  const chip=$('#iState');chip.className='chip st-'+st;chip.textContent=n.disabled?'deactivated':r&&r.ms&&st==='success'?`success · ${r.ms} ms`:st;
+  $('#iLane').textContent=`${laneOf(n).name}, ${K.cat}`;$('#iTitle').textContent=n.name;
+  const chip=$('#iState');chip.className='chip st-'+st;chip.textContent=n.disabled?'deactivated':r&&r.ms&&st==='success'?`success in ${r.ms} ms`:st;
   const body=$('#iBody');let h='';
   if(tab==='set'){body.innerHTML=settingsHTML(n,i);bindSettings(n,i);return}
   if(tab==='resp'){
@@ -1012,13 +1037,13 @@ function setRange(a,b){$('#fFrom').value=a;$('#fTo').value=b;rangeHint()}
 function rangeHint(){const a=$('#fFrom').value,b=$('#fTo').value,h=$('#rangeHint');
   if(!a||!b){h.textContent='Pick both a From and a To date.';h.classList.add('err');return}
   if(a>b){h.textContent='The From date is after the To date.';h.classList.add('err');return}
-  h.classList.remove('err');h.textContent=`Invoices dated ${fmtUS(a)} to ${fmtUS(b)} · ${daysBetween(a,b).toLocaleString()} days. Sample data starts ${fmtUS(EARLIEST)}; aging is measured as of today.`}
+  h.classList.remove('err');h.textContent=`Invoices dated ${fmtUS(a)} to ${fmtUS(b)}, ${daysBetween(a,b).toLocaleString()} days. Sample data starts ${fmtUS(EARLIEST)}; aging is measured as of today.`}
 $('#fPreset').onchange=e=>{const v=e.target.value,t=iso(ASOF);if(v==='custom')return;
   if(v==='ytd')setRange(`${ASOF.getFullYear()}-01-01`,t);else if(v==='all')setRange(EARLIEST,t);else setRange(iso(new Date(ASOF-(+v-1)*DAY)),t)};
 ['#fFrom','#fTo'].forEach(id=>$(id).addEventListener('input',()=>{$('#fPreset').value='custom';rangeHint()}));
 setRange('2021-10-25',iso(ASOF));
 renderCanvas();
-setScale(Math.max(.6,Math.min(1,(cwrap.clientWidth-8)/W)));
+setScale(Math.max(matchMedia('(pointer:coarse)').matches?.75:.6,Math.min(1,(cwrap.clientWidth-8)/W)));
 select(selected,false);
 })();
 </script>
