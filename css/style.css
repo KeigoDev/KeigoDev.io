@@ -432,13 +432,15 @@ main > section[hidden] {
   container-type: inline-size;
 }
 
+/* Six boxes, after the reference dashboard: an icon tile and a short title, one line, then a look at
+   what the box opens (a screen, photos, chips, logos, rows). The work leads, wide; experience closes, wide. */
 .peek {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
   padding: 20px;
+  overflow: hidden;
   border: 1px solid var(--box-border);
   border-radius: var(--radius-card);
   background: var(--box-bg);
@@ -449,9 +451,26 @@ main > section[hidden] {
   transition: transform .3s var(--ease), border-color .3s var(--ease);
 }
 
-.peek:focus-visible {
+a.peek:focus-visible {
   box-shadow: var(--box-shadow), var(--ring);
   outline: none;
+}
+
+/* Pressed: answers on pointer-down, before the view changes. */
+a.peek:active {
+  transform: scale(.98);
+  transition-duration: .1s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.peek:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-text);
+  }
+
+  a.peek:hover:active {
+    transform: translateY(-2px) scale(.98);
+  }
 }
 
 .peek-head {
@@ -460,93 +479,263 @@ main > section[hidden] {
   gap: 12px;
 }
 
-/* No icon tiles: the heading carries the card, and an arrow says it opens a view. */
-.peek .peek-head::after,
-.service-list a::after {
-  content: "→" / "";
-  margin-left: auto;
-  color: var(--dim);
-  transition: translate .25s var(--ease), color .25s var(--ease);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  :is(.peek:hover .peek-head, .service-list a:hover)::after {
-    translate: 3px 0;
-    color: var(--accent-text);
-  }
-}
-
-/* Pressed: answers on pointer-down, before the view changes. */
-.peek:active {
-  transform: scale(.98);
-  transition-duration: .1s;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .peek:hover {
-    transform: translateY(-2px);
-    border-color: var(--accent-text);
-  }
-
-  .peek:hover:active {
-    transform: translateY(-2px) scale(.98);
-  }
+/* The view's icon, white on the deep pink so the line reads. */
+.peek-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  background: var(--accent-text);
+  color: #fff;
 }
 
 .peek-title {
   color: var(--ink);
-  font-size: 1.125rem;
-  line-height: 1.25;
-  text-wrap: balance;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  line-height: 1.2;
+  text-transform: uppercase;
 }
 
 .peek p {
   color: var(--muted);
   font-size: var(--step-small);
-  font-weight: 400;
   line-height: 1.5;
 }
 
-/* Six text boxes of one size: three to a row, two on narrower grids, one on a phone. */
-.peek {
+/* The showcase sits at the foot of its box. */
+.peek-show {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+/* Grid: two rows of three, the first and last box twice as wide. */
+.peek-work {
+  grid-column: span 6;
+}
+
+.peek-about,
+.peek-ai,
+.peek-certs {
+  grid-column: span 3;
+}
+
+/* Second row: services wide enough for one-line rows, experience fills the rest. */
+.services {
   grid-column: span 4;
 }
 
-/* The grid follows its own width, which the sidebar narrows, not the screen's. */
-@container (max-width: 819px) {
-  .peek {
-    grid-column: span 6;
-  }
+.peek-exp {
+  grid-column: span 5;
 }
 
-@container (max-width: 399px) {
-  .peek {
-    grid-column: span 12;
-  }
+/* Projects: the line on the left, a browser window with a dashboard on the right, a second window behind. */
+.peek-work {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: 20px;
+  min-height: 240px;
 }
 
-/* Services: the same box, a column tall beside the six cards (they pair up in the other two thirds);
-   across the grid's foot once the cards go two to a row. Each row is its own link. */
-.services {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  grid-column: 9 / -1;
-  grid-row: 1 / span 3;
-  min-width: 0;
-  padding: 20px;
+.peek-text {
+  display: grid;
+  gap: 10px;
+}
+
+.show-browser {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.mini-browser {
+  overflow: hidden;
   border: 1px solid var(--box-border);
-  border-radius: var(--radius-card);
-  background: var(--box-bg);
+  border-radius: var(--radius);
+  background: var(--paper);
   box-shadow: var(--box-shadow);
+  transition: transform .3s var(--ease);
 }
 
-.services > p {
-  color: var(--muted);
-  font-size: var(--step-small);
-  line-height: 1.5;
+.mini-bar {
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
 }
 
+.mini-bar i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.mini-browser img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.mini-back {
+  margin-inline: 12px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .peek-work:hover .mini-browser:first-child {
+    transform: translateY(-4px);
+  }
+}
+
+/* About: three photos fanned like prints; they spread a little on hover. */
+.show-photos {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 150px;
+}
+
+.show-photos img {
+  width: 84px;
+  height: 112px;
+  object-fit: cover;
+  border: 3px solid var(--paper);
+  border-radius: var(--radius);
+  box-shadow: var(--box-shadow);
+  transition: rotate .3s var(--ease), translate .3s var(--ease);
+}
+
+.show-photos img:nth-child(1) { rotate: -9deg; translate: 18px 6px; }
+.show-photos img:nth-child(2) { z-index: 1; rotate: -2deg; }
+.show-photos img:nth-child(3) { z-index: 2; rotate: 7deg; translate: -18px 4px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .peek-about:hover .show-photos img:nth-child(1) { rotate: -14deg; translate: 8px 6px; }
+  .peek-about:hover .show-photos img:nth-child(3) { rotate: 12deg; translate: -8px 4px; }
+}
+
+/* AI builds: two rows of chips drifting in opposite directions; each row holds its chips twice so the loop
+   has no seam. Hover stops them; reduced motion stops them in place. */
+.show-chips {
+  display: grid;
+  gap: 8px;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+
+.chip-row {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: chip-run 40s linear infinite;
+}
+
+.chip-row + .chip-row {
+  animation-direction: reverse;
+}
+
+.chip-row li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--box-border);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: .8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip-row img,
+.service-list img,
+.mini-org img {
+  flex: none;
+  width: auto;
+  height: 16px;
+}
+
+@keyframes chip-run {
+  to { translate: -50% 0; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .peek-ai:hover .chip-row {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip-row {
+    animation: none;
+  }
+}
+
+/* Credentials: the five issuers as a row of badges, and who certified me. */
+.show-badge {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin-block: auto;
+}
+
+.badge-stack {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.badge-stack li {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-left: -8px;
+  border: 1px solid var(--box-border);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: var(--box-shadow);
+  transition: translate .3s var(--ease);
+}
+
+.badge-stack li:first-child {
+  margin-left: 0;
+}
+
+.badge-stack img {
+  width: auto;
+  max-width: 28px;
+  height: auto;
+  max-height: 22px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .peek-certs:hover .badge-stack li {
+    translate: 0 -3px;
+  }
+}
+
+.badge-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Services: numbered rows, each with the tool it runs on; each row is its own link. */
 .service-list {
   display: grid;
   gap: 2px;
@@ -556,16 +745,30 @@ main > section[hidden] {
 }
 
 .service-list a {
-  display: flex;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-height: 44px;
-  padding: 8px 10px;
+  padding: 6px 10px;
   border-radius: var(--radius);
   color: var(--ink);
   font-size: var(--step-small);
+  font-weight: 600;
   text-decoration: none;
   transition: background-color .2s var(--ease), transform .1s var(--ease);
+}
+
+.service-list img {
+  justify-self: center;
+  max-width: 22px;
+}
+
+.service-num {
+  color: var(--dim);
+  font-size: .75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .service-list a:focus-visible {
@@ -583,20 +786,62 @@ main > section[hidden] {
   }
 }
 
-@container (max-width: 819px) {
-  .services {
-    grid-column: 1 / -1;
-    grid-row: auto;
+/* Experience: the latest roles as small cards, company and logo, role, what it ran on. */
+.mini-jobs {
+  display: grid;
+  flex: 1;
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 0 0;
+  list-style: none;
+}
+
+.mini-job {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.peek .mini-org {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.peek .mini-tags {
+  color: var(--accent-text);
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+/* The grid follows its own width, which the sidebar narrows, not the screen's. */
+@container (max-width: 899px) {
+  .peek-work,
+  .peek-exp {
+    grid-column: span 12;
   }
 
-  /* Full width: the rows go two across. */
-  .service-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .peek-about,
+  .peek-ai,
+  .peek-certs,
+  .services {
+    grid-column: span 6;
   }
 }
 
-@container (max-width: 399px) {
-  .service-list {
+@container (max-width: 639px) {
+  .bento > .peek {
+    grid-column: span 12;
+  }
+
+  .peek-work {
     grid-template-columns: minmax(0, 1fr);
   }
 }

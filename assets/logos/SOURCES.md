@@ -41,3 +41,5 @@ Dark-background versions (certification band): aws-dark.svg (letters white, smil
 (wordmark white, symbol unchanged), ibm-dark.svg (IBM 8-bar logo in IBM Blue 50, #4589FF).
 - meta.svg: the symbol from meta-wordmark.svg alone, letters dropped and the view cropped, for the certificate list.
 - google-wordmark.svg: Wikimedia Commons "File:Google_2015_logo.svg" (Google's official wordmark, official colours).
+- ghl.svg: the HighLevel (GoHighLevel) mark, cropped from the official logo on https://www.gohighlevel.com/ (white wordmark dropped).
+- close.png: Close CRM's official app icon, https://www.close.com/apple-touch-icon.png, resized to 64px.

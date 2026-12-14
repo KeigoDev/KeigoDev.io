@@ -61,17 +61,19 @@ async function open(path) {
   // Back to the overview for its own checks.
   await page.$eval('a[href="#top"]', a => a.click());
   await page.waitForTimeout(600);
-  // The overview's Credentials tile names the five issuers and opens the certificates.
+  // The overview's Credentials box shows the five issuers' logos and opens the certificates.
   const certs = await page.$eval('.peek-certs', tile => ({
-    target: !!document.querySelector(tile.getAttribute('href')), text: tile.textContent
+    target: !!document.querySelector(tile.getAttribute('href')), logos: tile.querySelectorAll('.badge-stack img').length
   }));
-  if (!certs.target || !/AWS, IBM, SAP, Google and Meta/.test(certs.text)) fails.push(`home: certification tile ${JSON.stringify(certs)}`);
-  // Overview, as a dashboard: no hero buttons, text-only tiles with no icons, and the one picture strip is
+  if (!certs.target || certs.logos !== 5) fails.push(`home: credentials box ${JSON.stringify(certs)}`);
+  // Overview, as a dashboard: no hero buttons, six boxes with icons and showcases, and the one picture strip is
   // the tools: the Tools view's own tools, logo and name, drifting slowly and stopping while hovered. No pause button.
   const overview = await page.evaluate(() => ({
     actions: !!document.querySelector('.hero-actions'),
-    peekPictures: document.querySelectorAll('.peek img, .peek-shot, .peek-logos').length,
-    icons: document.querySelectorAll('.bento svg, .bento .peek-icon').length, // no icon tiles: the user found them too AI
+    // After the reference: six boxes, each with its icon tile and a showcase of what it opens.
+    shows: document.querySelectorAll('.bento > .peek > .peek-show, .bento > .peek > .service-list, .bento > .peek > .peek-text + .peek-show').length,
+    icons: document.querySelectorAll('.bento > .peek .peek-icon svg').length,
+    nlp: !!document.querySelector('.service-list a[href="#p-ngram"]') && /N-gram language model/.test(document.querySelector('.show-chips')?.textContent),
     pause: !!document.querySelector('#toolPause, .tool-strip button'),
     strip: [...document.querySelectorAll('#toolStrip ul:not([aria-hidden]) .tile')].map(t => [t.querySelector('img') ? 1 : 0, t.textContent.trim()]),
     tools: [...document.querySelectorAll('#toolGroups .tile')].map(t => t.textContent.trim()),
@@ -87,7 +89,7 @@ async function open(path) {
   await page.waitForTimeout(500);
   const x3 = await stripX();
   await page.mouse.move(0, 0);
-  if (overview.actions || overview.peekPictures || overview.icons || overview.pause || overview.strip.length !== overview.tools.length || overview.copy !== overview.tools.length
+  if (overview.actions || overview.shows < 6 || overview.icons !== 6 || !overview.nlp || overview.pause || overview.strip.length !== overview.tools.length || overview.copy !== overview.tools.length
     || overview.strip.some(([logo, name], i) => name !== overview.tools[i] || (!logo && !/GEP|Zephyr/.test(name))) || !(x1 < x0) || x3 !== x2) {
     fails.push(`home: overview ${JSON.stringify({ ...overview, strip: overview.strip.length, tools: overview.tools.length, moved: x0 - x1, hovered: x2 - x3 })}`);
   }
@@ -274,8 +276,8 @@ async function open(path) {
     fails.push(`home: About view ${JSON.stringify({ ...about, certsInTools })}`);
   }
   await go('#top');
-  // Overview: six tiles, each opening the view that shows its target.
-  const peeks = await page.$$eval('.peek', ps => ps.map(p => p.getAttribute('href')));
+  // Overview: five linked boxes (Services is a box of links), each opening the view that shows its target.
+  const peeks = await page.$$eval('a.peek', ps => ps.map(p => p.getAttribute('href')));
   const deadPeeks = [];
   for (const href of peeks) {
     await page.$eval(`.peek[href="${href}"]`, a => a.click());
@@ -283,9 +285,9 @@ async function open(path) {
     if (!(await page.$eval(href, el => el.checkVisibility()))) deadPeeks.push(href);
     await go('#top');
   }
-  if (peeks.length !== 6 || deadPeeks.length) fails.push(`home: overview tiles ${JSON.stringify({ peeks, deadPeeks })}`);
-  // Services: a box of plain rows on the overview (no icons), each opening the view its work is in.
-  const services = await page.$$eval('.bento .services .service-list a', as => as.map(a => [a.textContent.trim(), a.getAttribute('href'), !a.querySelector('svg')])); // plain rows, no icons
+  if (peeks.length !== 5 || deadPeeks.length) fails.push(`home: overview tiles ${JSON.stringify({ peeks, deadPeeks })}`);
+  // Services: numbered rows, each with the real logo of what it runs on, each opening the view its work is in.
+  const services = await page.$$eval('.bento .services .service-list a', as => as.map(a => [a.textContent.trim(), a.getAttribute('href'), !!a.querySelector('img')?.getAttribute('src').startsWith('assets/logos/')]));
   const deadServices = [];
   for (const [name, href] of services) {
     await page.$eval(`.services a[href="${href}"]`, a => a.click());
