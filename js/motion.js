@@ -54,8 +54,8 @@
           if (id === '#top') {
             to = 0;
           } else {
-            // Cards start with their picture, so they land below the menu bar; sections have room above their heading.
-            to = element.getBoundingClientRect().top + window.scrollY + (element.closest('.deck') ? -88 : -24);
+            // Sections have room above their heading. (A project link opens its pop-up in script.js instead.)
+            to = element.getBoundingClientRect().top + window.scrollY - 24;
           }
           to = Math.max(0, Math.min(to, document.documentElement.scrollHeight - window.innerHeight));
           const distance = Math.abs(to - window.scrollY);
@@ -77,23 +77,6 @@
       }).observe(lightbox, { attributes: true, attributeFilter: ['open'] });
     }
 
-    // Anything that moves by itself for more than a few seconds has a pause button.
-    const pauseButton = (host, what, onChange) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'motion-toggle';
-      const set = paused => {
-        button.textContent = paused ? 'Play' : 'Pause';
-        button.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} ${what}`);
-        onChange(paused);
-      };
-      button.addEventListener('click', () => set(button.textContent === 'Pause'));
-      button.textContent = 'Pause';
-      button.setAttribute('aria-label', `Pause ${what}`);
-      host.append(button);
-      return { button, set };
-    };
-
     // If the motion layer arrives late (a slow connection) or the visitor has already moved,
     // the first screen stays as it is instead of replaying its entrance.
     const intro = performance.now() < 3000 && window.scrollY < 80;
@@ -109,24 +92,26 @@
       const view = heroView;
       const camera = view.querySelector('.flow-pan');
       const panTo = x => window.flowPan(view, x);
-      const pan = (x, duration = 0.8) => ({ x: () => panTo(x), duration, ease: 'power2.inOut', overwrite: 'auto' });
+      // Where the camera leaves part of the workflow outside the frame, that edge fades (CSS), so a cut step reads as off-canvas.
+      const edges = () => {
+        const left = camera.offsetLeft + gsap.getProperty(camera, 'x');
+        const k = parseFloat(getComputedStyle(view).getPropertyValue('--k')) || 1;
+        view.classList.toggle('is-cut-l', left < -1);
+        view.classList.toggle('is-cut-r', left + (Number(view.dataset.extent) || view.flow.w) * k > view.clientWidth + 1);
+      };
+      const pan = (x, duration = 0.8) => ({ x: () => panTo(x), duration, ease: 'power2.inOut', overwrite: 'auto', onUpdate: edges });
       const at = el => parseFloat(el.style.left);
       const gap = 0.45; // build: time from one step of the run to the next
       const beat = 0.4; // run: the same, for the pink signal
       let cycle = 0;
       let current = null; // what is playing now, so scrolling away can pause it
       let onScreen = true;
-      let paused = false;
-      const pause = pauseButton(view.parentElement.querySelector('.flow-actions'), 'the workflow animation', value => {
-        paused = value;
-        if (current) paused || !onScreen ? current.pause() : current.resume();
-      });
       window.flowMotion = true;
 
       const play = tl => {
         current?.kill();
         current = tl;
-        if (!onScreen || paused) tl.pause();
+        if (!onScreen) tl.pause();
         return tl;
       };
       const parts = () => {
@@ -206,7 +191,8 @@
 
       // Labels erase letter by letter, the steps fade, and the next workflow starts.
       function erase() {
-        const { nodes, links, hint, hanging } = parts();
+        const { links, hint, hanging } = parts();
+        const nodes = parts().nodes.sort((a, b) => at(a) - at(b)); // a left-to-right sweep, so the agent's tools leave with it
         const tl = gsap.timeline();
         if (hint) tl.to(hint, { autoAlpha: 0, duration: 0.25 }, 0);
         nodes.forEach((node, i) => typeLabel(tl, node, false, i * 0.03));
@@ -232,6 +218,7 @@
         gsap.set(prompt, { autoAlpha: 0, y: 16, scale: 0.98 });
         typed.textContent = '';
         gsap.set(camera, { x: panTo(600) });
+        edges();
 
         const tl = gsap.timeline({ delay: first ? (intro ? 1.2 : 0.3) : 0, defaults: { ease: 'power3.out' } });
         // 1. The prompt arrives and the request is typed, then sent.
@@ -246,7 +233,7 @@
         const built = addBuild(tl, nodes, links, start, 0);
         const agent = stage.querySelector('.is-agent');
         if (agent && hanging.length) {
-          tl.to(hanging, { autoAlpha: 1, duration: 0.4, stagger: 0.05 }, start + Number(agent.dataset.depth) * gap + 0.4);
+          tl.to(hanging, { autoAlpha: 1, duration: 0.4, stagger: 0.05 }, start + (Number(agent.dataset.depth) - 1) * gap + 0.45); // as the agent lands, before its tools do
         }
         // 3. The run, 4. the rest.
         const ran = addRun(tl, nodes, links, built + 0.3, 0);
@@ -258,7 +245,6 @@
       // build the chapter, run it, rest, and carry on looping.
       document.addEventListener('flow:reveal', ({ detail }) => {
         if (detail.view !== view) return;
-        if (paused) pause.set(false); // pressing + asks to see the new steps
         current?.kill();
         const { stage, nodes, links, hint, hanging } = parts();
         const added = new Set(detail.added);
@@ -295,7 +281,13 @@
         cycle = 0;
         window.showHeroFlow(view, 0);
         camera.style.transform = '';
+        view.classList.remove('is-cut-l', 'is-cut-r');
       });
+
+      // The Work view was hidden (0 wide) while the loop ran, so the camera sat in the wrong place: start over, measured.
+      document.addEventListener('view:change', () => {
+        if (view.checkVisibility()) runCycle();
+      }, { signal: flowEvents.signal });
 
       // Only plays while the canvas is on screen.
       ScrollTrigger.create({
@@ -304,7 +296,7 @@
         end: 'bottom top',
         onToggle: self => {
           onScreen = self.isActive;
-          if (current) onScreen && !paused ? current.resume() : current.pause();
+          if (current) onScreen ? current.resume() : current.pause();
         }
       });
 
@@ -355,15 +347,7 @@
     if (view) {
       let tour = null;
       let handedOver = false;
-      const tourButton = pauseButton(document.querySelector('.browser-bar'), 'the website tour', paused => {
-        if (paused) {
-          tour?.pause();
-        } else {
-          handedOver = false;
-          tour ? tour.resume() : startTour();
-        }
-      });
-      const stopped = () => tourButton.button.textContent === 'Play';
+      const stopped = () => handedOver;
 
       const startTour = () => {
         tour?.kill();
@@ -396,7 +380,6 @@
         handedOver = true;
         tour?.kill();
         tour = null;
-        tourButton.set(true);
       };
       ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(type => view.addEventListener(type, handOver, { passive: true }));
 
@@ -465,12 +448,20 @@
       refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 350);
     };
     document.addEventListener('expand:change', onExpand);
+    // A new dashboard view replaces the page under the triggers: start it at the top and measure again.
+    const onView = () => {
+      // Lenis measures the page height on its own a frame late; a link handler scrolls right after this.
+      lenis?.resize();
+      lenis?.scrollTo(0, { immediate: true, force: true });
+      ScrollTrigger.refresh();
+    };
+    document.addEventListener('view:change', onView);
 
     return () => {
       lenis?.destroy();
       document.removeEventListener('toggle', onToggle, true);
       document.removeEventListener('expand:change', onExpand);
-      q('.motion-toggle').forEach(button => button.remove());
+      document.removeEventListener('view:change', onView);
       flowEvents.abort();
       window.flowMotion = false;
     };

@@ -7,8 +7,10 @@ const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
 await page.goto(pathToFileURL('index.html').href, { waitUntil: 'load' });
-// Drop the nav and the availability line so the claim, actions, proof and portrait fill the frame.
-await page.addStyleTag({ content: 'header, .skip-link, .hero-portrait .status { display: none !important } .hero { padding-top: 44px !important; padding-bottom: 0 !important } .hero-sub { max-width: 34em }' });
+// Drop the nav, the contact links under the name and the overview cards (cut off at 630px) so the claim, tools, issuers and portrait fill the frame.
+await page.addStyleTag({ content: 'header, .skip-link, .hero-portrait .side-links, .bento { display: none !important } .hero { padding-top: 120px !important; padding-bottom: 0 !important }' +
+  // 1200px wide is dashboard width: drop the sidebar's room and bring back the portrait and issuers it carries.
+  ' body { padding-left: 0 !important } .hero .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(220px, 300px) !important } .hero .hero-portrait { display: block !important } .hero .hero-certs { display: flex !important }' });
 await page.waitForTimeout(1500);
 await page.screenshot({ path: 'assets/brand/og-image.jpg', type: 'jpeg', quality: 88 });
 await browser.close();

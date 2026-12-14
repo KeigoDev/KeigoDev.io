@@ -87,6 +87,11 @@
   --ring: 0 0 0 2px var(--pink);
   /* What floats, in layers: contact, lift, ambient */
   --float: 0 1px 2px rgba(20, 23, 31, .08), 0 8px 24px rgba(20, 23, 31, .1), 0 32px 64px rgba(20, 23, 31, .14);
+  /* Boxes, after the reference dashboard: white cards with a hairline and a soft shadow, grouped on a tinted panel */
+  --box-bg: #ffffff;
+  --box-border: rgba(20, 23, 31, .08);
+  --box-shadow: 0 1px 2px rgba(20, 23, 31, .04), 0 4px 16px rgba(20, 23, 31, .05);
+  --panel-bg: #f1f3f8;
 
   /* Type */
   --sans: 'Satoshi', 'Satoshi Fallback', 'Helvetica Neue', Arial, sans-serif;
@@ -131,8 +136,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-main,
-.site-footer {
+main {
   overflow-x: clip;
 }
 
@@ -296,7 +300,6 @@ a, button, summary, input {
 .nav-toggle,
 .site-tab,
 .slider-btn,
-.video-toggle,
 .copy-btn,
 .lightbox-close {
   border-radius: var(--radius);
@@ -368,8 +371,7 @@ a, button, summary, input {
   gap: 28px;
 }
 
-.nav-links > a,
-.nav-work-toggle {
+.nav-links > a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -379,127 +381,14 @@ a, button, summary, input {
   transition: color .25s var(--ease);
 }
 
-.nav-links > a.active,
-.nav-work-toggle.active,
-.nav-work-toggle[aria-expanded="true"] {
+.nav-links > a.active {
   color: var(--ink);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .nav-links > a:hover,
-  .nav-work-toggle:hover {
+  .nav-links > a:hover {
     color: var(--ink);
   }
-}
-
-/* Work: after n8n.io's product menu, a row of project tiles under the bar. Each tile is the project's
-   main tool, its name and its result, and jumps to its card. It opens on click (mouse, touch and
-   keyboard alike) and closes on Esc, outside clicks, a tile, or scrolling down. */
-.nav-work-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-size: var(--step-small);
-  cursor: pointer;
-}
-
-.nav-caret {
-  width: 6px;
-  height: 6px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform .25s var(--ease);
-}
-
-.nav-work-toggle[aria-expanded="true"] .nav-caret {
-  transform: translateY(1px) rotate(-135deg);
-}
-
-.work-panel {
-  position: absolute;
-  inset: 100% 0 auto;
-  padding: 4px var(--margin) 20px;
-  background: var(--bg);
-  box-shadow: var(--float);
-}
-
-.js .work-panel {
-  visibility: hidden;
-  opacity: 0;
-  transform: translateY(-6px);
-  transition: opacity .2s var(--ease), transform .2s var(--ease), visibility .2s;
-}
-
-.js .work-panel.is-open {
-  visibility: visible;
-  opacity: 1;
-  transform: none;
-}
-
-.work-tiles {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
-  max-width: var(--max);
-  margin: 0 auto;
-  list-style: none;
-}
-
-.work-tile {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 8px;
-  height: 100%;
-  padding: 22px 14px 20px;
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  box-shadow: var(--emboss); /* taste-skill-ignore */
-  color: var(--ink);
-  text-align: center;
-  text-decoration: none;
-  transition: box-shadow .3s var(--ease);
-}
-
-.work-tile:focus-visible {
-  box-shadow: var(--emboss), var(--ring); /* taste-skill-ignore */
-  outline: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .work-tile:hover {
-    box-shadow: var(--emboss), var(--ring); /* taste-skill-ignore */
-    outline: none;
-  }
-}
-
-.work-tile img,
-.work-all {
-  width: 28px;
-  height: 28px;
-  margin-bottom: 6px;
-}
-
-.work-all {
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--accent);
-  font-weight: 700;
-}
-
-.work-tile strong {
-  font-size: 15px;
-}
-
-.work-tile span:last-child {
-  color: var(--dim);
-  font-size: 13px;
-  line-height: 1.35;
 }
 
 .nav-actions {
@@ -521,6 +410,602 @@ a, button, summary, input {
   background: var(--surface-2);
   font-size: var(--step-small);
   font-weight: 700;
+}
+
+/* Dashboard: script.js shows one view at a time; without it the page stays one long scroll. */
+
+main > section[hidden] {
+  display: none;
+}
+
+/* Overview peeks: each shows a real piece of its view and opens it. Sizes differ by weight:
+   the work leads, two summaries beside it, three smaller tiles under them. */
+/* After the reference dashboard: white boxes grouped on one tinted panel. */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: clamp(32px, 4vw, 48px);
+  padding: clamp(12px, 2vw, 20px);
+  border-radius: calc(var(--radius-card) + 8px);
+  background: var(--panel-bg);
+  container-type: inline-size;
+}
+
+.peek {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-card);
+  background: var(--box-bg);
+  box-shadow: var(--box-shadow);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  transition: transform .3s var(--ease), border-color .3s var(--ease);
+}
+
+.peek:focus-visible {
+  box-shadow: var(--box-shadow), var(--ring);
+  outline: none;
+}
+
+.peek-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* No icon tiles: the heading carries the card, and an arrow says it opens a view. */
+.peek .peek-head::after,
+.service-list a::after {
+  content: "→" / "";
+  margin-left: auto;
+  color: var(--dim);
+  transition: translate .25s var(--ease), color .25s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.peek:hover .peek-head, .service-list a:hover)::after {
+    translate: 3px 0;
+    color: var(--accent-text);
+  }
+}
+
+/* Pressed: answers on pointer-down, before the view changes. */
+.peek:active {
+  transform: scale(.98);
+  transition-duration: .1s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .peek:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-text);
+  }
+
+  .peek:hover:active {
+    transform: translateY(-2px) scale(.98);
+  }
+}
+
+.peek-title {
+  color: var(--ink);
+  font-size: 1.125rem;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.peek p {
+  color: var(--muted);
+  font-size: var(--step-small);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* Six text boxes of one size: three to a row, two on narrower grids, one on a phone. */
+.peek {
+  grid-column: span 4;
+}
+
+/* The grid follows its own width, which the sidebar narrows, not the screen's. */
+@container (max-width: 819px) {
+  .peek {
+    grid-column: span 6;
+  }
+}
+
+@container (max-width: 399px) {
+  .peek {
+    grid-column: span 12;
+  }
+}
+
+/* Services: the same box, a column tall beside the six cards (they pair up in the other two thirds);
+   across the grid's foot once the cards go two to a row. Each row is its own link. */
+.services {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  grid-column: 9 / -1;
+  grid-row: 1 / span 3;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-card);
+  background: var(--box-bg);
+  box-shadow: var(--box-shadow);
+}
+
+.services > p {
+  color: var(--muted);
+  font-size: var(--step-small);
+  line-height: 1.5;
+}
+
+.service-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service-list a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: var(--step-small);
+  text-decoration: none;
+  transition: background-color .2s var(--ease), transform .1s var(--ease);
+}
+
+.service-list a:focus-visible {
+  box-shadow: var(--ring);
+  outline: none;
+}
+
+.service-list a:active {
+  transform: scale(.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .service-list a:hover {
+    background: var(--panel-bg);
+  }
+}
+
+@container (max-width: 819px) {
+  .services {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  /* Full width: the rows go two across. */
+  .service-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 399px) {
+  .service-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The nav panel: the profile and the views, as a sidebar on wide screens and a drawer on small ones. */
+.side-profile {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.side-profile > img {
+  width: 96px;
+  height: 96px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+
+.side-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.verified {
+  flex: none;
+}
+
+/* Contact buttons under the name, one row: WhatsApp and Discord open their pop-ups, GitHub and LinkedIn go to the
+   profiles. Where four labels don't fit (the sidebar, a phone) the row keeps the logos and the labels stay for
+   screen readers. */
+.side-links {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Round white icon buttons, as in the reference; the label stays for screen readers. */
+.side-links :is(a, button) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--box-border);
+  border-radius: 50%;
+  background: var(--box-bg);
+  box-shadow: var(--box-shadow);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color .2s var(--ease), transform .1s var(--ease);
+}
+
+.side-links img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.side-links :is(a, button):focus-visible {
+  box-shadow: var(--ring);
+  outline: none;
+}
+
+.side-links :is(a, button):active {
+  transform: scale(.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .side-links :is(a, button):hover {
+    background: var(--panel-bg);
+  }
+}
+
+.side-links span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* WhatsApp and Discord pop-ups: the message sheet, in the app's own colours. */
+.app-dialog {
+  width: min(24rem, calc(100vw - 32px));
+  overflow: hidden;
+}
+
+.app-whatsapp {
+  --app: #25d366;
+  --app-ink: #0b141a;
+}
+
+.app-discord {
+  --app: #5865f2;
+  --app-ink: #fff;
+}
+
+.app-band {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 72px 24px 28px;
+  background: var(--app);
+  color: var(--app-ink);
+}
+
+.app-band img {
+  width: 52px;
+  height: 52px;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: #fff;
+  object-fit: contain;
+}
+
+.app-title {
+  font-size: var(--step-lead);
+  font-weight: 700;
+}
+
+.app-body {
+  display: grid;
+  gap: 20px;
+  padding: 28px;
+}
+
+.app-value {
+  color: var(--ink);
+  font-size: clamp(1.5rem, 5vw, 1.875rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.app-primary {
+  background: var(--app);
+  color: var(--app-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .app-primary:hover {
+    filter: brightness(.94);
+  }
+}
+
+.app-status {
+  min-height: 1.5em;
+  margin-top: -8px;
+  color: var(--muted);
+  font-size: var(--step-small);
+}
+
+/* About me: the photo beside the summary, stacked on small screens. */
+/* Certificates and education follow in the same view, so one section gap between them, not two. */
+.bio {
+  padding: var(--section) 0 0;
+}
+
+.bio-role {
+  margin-top: 16px;
+  color: var(--ink);
+  font-size: var(--step-lead);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.bio-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+}
+
+.bio-photo {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+
+@media (max-width: 719px) {
+  .bio-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bio-photo {
+    max-width: 280px;
+  }
+}
+
+/* How I got here: a dated line from IT student to analyst and AI work. Dates on the left, a pink dot per step. */
+.journey {
+  margin-top: clamp(56px, 7vw, 96px);
+}
+
+.journey-title {
+  font-size: var(--step-title);
+  line-height: 1.15;
+}
+
+.journey-steps {
+  max-width: 64rem;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-step {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  column-gap: 24px;
+}
+
+.journey-date {
+  padding-top: 2px;
+  color: var(--dim);
+  font-size: var(--step-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.journey-step > div {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 0 0 32px 28px;
+  border-left: 2px solid var(--line);
+}
+
+.journey-step:last-child > div {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+
+.journey-step > div::before {
+  position: absolute;
+  top: 6px;
+  left: -7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--pink);
+  content: "";
+}
+
+.journey-step :is(h4, p) {
+  margin: 0;
+}
+
+.journey-step h4 {
+  color: var(--ink);
+  font-size: var(--step-body);
+  line-height: 1.35;
+}
+
+.journey-step p {
+  max-width: 62ch;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.journey-step .card-link {
+  margin-top: 4px;
+  padding-top: 0;
+}
+
+/* Phones: the date sits above its step. */
+@media (max-width: 599px) {
+  .journey-step {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .journey-date {
+    padding: 0 0 6px 28px;
+    border-left: 2px solid var(--line);
+  }
+}
+
+.nav-icon {
+  flex: none;
+}
+
+.nav-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.site-nav .nav-links {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.site-nav .nav-links > a {
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+/* The ground marks the current view, so it needs no underline too. */
+.site-nav .nav-links > a.active {
+  background: var(--bg);
+  color: var(--ink);
+  text-decoration-color: transparent;
+}
+
+/* The Credentials tile carries the issuers on the overview. */
+.hero .hero-certs {
+  display: none;
+}
+
+/* Tablets and up: the bar becomes a sidebar and the view fills the rest. */
+@media (min-width: 768px) {
+  /* The sidebar carries the portrait, so the hero drops it. */
+  .site-nav .brand,
+  .hero .hero-portrait {
+    display: none;
+  }
+
+  .hero .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body {
+    /* 232px leaves room for four 44px contact buttons on a touch tablet. */
+    --side: clamp(232px, 18vw, 256px);
+  }
+
+  body:has(.site-nav) {
+    padding-left: var(--side);
+  }
+
+  .site-nav,
+  .site-nav.nav-hidden {
+    inset: 0 auto 0 0;
+    width: var(--side);
+    background: var(--surface);
+    transform: none;
+  }
+
+  .nav-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 40px;
+    width: auto;
+    height: 100%;
+    margin: 0;
+    padding: 32px 20px 24px;
+    overflow-y: auto;
+  }
+
+  .nav-actions {
+    margin-top: auto;
+  }
+
+  .nav-actions .btn {
+    flex: 1;
+  }
+
+  main > .hero {
+    padding-top: clamp(48px, 5vw, 80px);
+  }
+}
+
+/* Short laptop screens: a tighter sidebar, so the profile, the views and Message me fit without scrolling. */
+@media (min-width: 768px) and (max-height: 860px) {
+  .nav-inner,
+  .nav-panel {
+    gap: 24px;
+  }
+
+  .nav-inner {
+    padding-top: 24px;
+  }
+
+  .side-profile > img {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 8px;
+  }
+
+  .site-nav .nav-links > a {
+    padding-block: 8px;
+  }
 }
 
 /* Hero */
@@ -547,6 +1032,19 @@ a, button, summary, input {
   position: relative;
   height: calc(var(--h) * var(--k));
   overflow: hidden;
+}
+
+/* Where the camera leaves part of the workflow outside the frame, that edge fades (motion.js sets the classes). */
+.flow-view.is-cut-l {
+  --fade-l: 0;
+}
+
+.flow-view.is-cut-r {
+  --fade-r: 0;
+}
+
+.flow-view:is(.is-cut-l, .is-cut-r) {
+  mask-image: linear-gradient(to right, rgb(0 0 0 / var(--fade-l, 1)), #000 56px, #000 calc(100% - 56px), rgb(0 0 0 / var(--fade-r, 1)));
 }
 
 /* The camera: motion.js pans this layer; the stage inside keeps its CSS scale untouched. */
@@ -784,19 +1282,94 @@ a, button, summary, input {
   line-height: 1.04;
 }
 
-.hero-sub {
-  max-width: 50ch;
+/* Tools strip: the Tools view's tiles drift left, slow enough to read each name (script.js sets --run). */
+.tool-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-top: 28px;
-  color: var(--muted);
-  font-size: var(--step-lead);
-  line-height: 1.55;
+  padding: 8px 8px 8px 20px;
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-card);
+  background: var(--box-bg);
+  box-shadow: var(--box-shadow);
 }
 
-.hero-actions {
+.tool-strip[hidden] {
+  display: none;
+}
+
+/* The label sits left of a thin divider, as in the reference. */
+.tool-label {
+  flex: none;
+  padding-right: 20px;
+  border-right: 1px solid var(--box-border);
+  color: var(--ink);
+  font-size: var(--step-small);
+  font-weight: 700;
+  line-height: 40px;
+}
+
+.tool-run {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Phone: the label above, the moving logos and the pause button under it. */
+@media (max-width: 599px) {
+  .tool-strip {
+    flex-wrap: wrap;
+    padding: 12px 8px 8px 16px;
+  }
+
+  .tool-label {
+    flex-basis: 100%;
+    padding-right: 0;
+    border-right: 0;
+    line-height: 1.4;
+  }
+}
+
+.tool-track {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 36px;
+  width: max-content;
+  animation: tool-run var(--run, 90s) linear infinite;
+}
+
+/* The trailing space equals the gap between tiles, so the second copy joins the first without a seam. */
+.tool-track .tiles {
+  flex-wrap: nowrap;
+  padding-right: 28px;
+}
+
+@keyframes tool-run {
+  to { transform: translateX(-50%); }
+}
+
+.tool-strip:focus-within .tool-track {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tool-strip:hover .tool-track {
+    animation-play-state: paused;
+  }
+}
+
+/* Reduced motion: the strip stands still and scrolls by hand, so it needs no second copy. */
+@media (prefers-reduced-motion: reduce) {
+  .tool-track {
+    animation: none;
+  }
+
+  .tool-run {
+    overflow-x: auto;
+  }
+
+  .tool-track [aria-hidden="true"] {
+    display: none;
+  }
 }
 
 /* Who certified me, in one ink; the whole row links to the certificates. */
@@ -837,7 +1410,7 @@ a, button, summary, input {
   text-align: center;
 }
 
-.hero-portrait img {
+.hero-portrait > img {
   width: min(100%, 260px);
   height: auto;
   aspect-ratio: 1;
@@ -863,10 +1436,10 @@ a, button, summary, input {
   font-size: var(--step-small);
 }
 
-.hero-portrait .status {
-  color: var(--dim);
-  font-family: var(--sans);
-  font-size: var(--step-small);
+/* On the phone's profile row the buttons line up under the name. */
+.hero-portrait .side-links {
+  justify-content: flex-start;
+  margin-top: 8px;
 }
 
 /* Sections */
@@ -908,43 +1481,29 @@ a, button, summary, input {
   align-items: start;
 }
 
-/* Work: featured projects in a grid of cards; more work in a card slider */
+/* Beside the sidebar the headline runs across the top, so the steps and the canvas keep their room. */
+@media (min-width: 960px) {
+  .method-copy {
+    display: contents;
+  }
 
-.deck {
-  display: grid;
-  gap: 48px;
-  margin-top: 56px;
-  counter-reset: project;
+  .method-copy > .title {
+    grid-column: 1 / -1;
+    margin-bottom: calc(-1 * clamp(8px, 2vw, 40px));
+  }
 }
+
+@media (min-width: 1280px) {
+  .method-grid {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+}
+
+/* Work: every project is a card in one slider; a card opens its full write-up in a pop-up (script.js) */
 
 .card {
   display: grid;
   background: var(--surface);
-}
-
-/* Featured projects, after Brittany Chiang's alternating feature rows (v4.brittanychiang.com):
-   a large picture beside the words, swapping sides each row; picture on top on smaller screens. */
-
-.deck .card {
-  display: flex;
-  flex-direction: column;
-  counter-increment: project;
-}
-
-/* Same-shaped picture area on every card; a caption or thumbnails take room from the picture, not the card. */
-.deck .card .project-media {
-  aspect-ratio: 16 / 10;
-  justify-content: flex-start;
-  padding: 0;
-}
-
-.deck .card .project-media > img,
-.deck .card .project-video {
-  flex: 1 1 0;
-  min-height: 0;
-  height: 100%;
-  object-fit: cover;
-  object-position: 0 0;
 }
 
 /* The n-gram chart has its axis labels at the edges, so it is shown whole. */
@@ -952,82 +1511,6 @@ a, button, summary, input {
   object-fit: contain;
 }
 
-.deck .project-thumbs {
-  margin: 0;
-  padding: 8px;
-}
-
-.deck .card-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.deck .project-result {
-  color: var(--ink);
-}
-
-.deck .project-links {
-  margin-top: auto;
-  padding-top: 20px;
-}
-
-@media (min-width: 960px) {
-  .deck {
-    gap: clamp(64px, 8vw, 112px);
-  }
-
-  .deck .card {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  }
-
-  .deck .card:nth-child(even) {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-
-  .deck .card:nth-child(even) .project-media {
-    order: 2;
-  }
-
-  /* The picture fills its side at the height of the words beside it. */
-  .deck .card .project-media {
-    aspect-ratio: auto;
-    min-height: 420px;
-  }
-
-  .deck .card-body {
-    padding: clamp(32px, 3.4vw, 48px);
-  }
-
-  .deck .card:first-child {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .deck .card:first-child .project-media {
-    aspect-ratio: 16 / 9;
-  }
-
-  .deck .card:first-child .card-body {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    column-gap: 48px;
-    align-items: baseline;
-  }
-
-  .deck .card:first-child .card-body > * {
-    grid-column: 2;
-  }
-
-  .deck .card:first-child .card-body > :is(h3, .project-result) {
-    grid-column: 1;
-  }
-
-  .deck .card:first-child .project-desc {
-    grid-row: 1 / span 2;
-    margin-top: 0;
-  }
-}
 
 .card .project-media {
   display: flex;
@@ -1167,26 +1650,6 @@ a, button, summary, input {
 .project-video {
   display: block;
   background: var(--paper);
-}
-
-.video-toggle {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 2;
-  min-height: 44px;
-  padding: 6px 14px;
-  border: 0;
-  background: var(--surface-2);
-  color: var(--ink);
-  font-size: var(--step-small);
-  font-weight: 700;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .video-toggle:hover {
-    border-color: var(--accent);
-  }
 }
 
 .media-note {
@@ -1348,12 +1811,64 @@ a, button, summary, input {
   }
 }
 
+/* Project filters: one row of pills; the pressed one takes the pink. */
+.work-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--box-border);
+  border-radius: 999px;
+  background: var(--box-bg);
+  color: var(--ink);
+  font-size: var(--step-small);
+  font-weight: 700;
+  transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), scale .2s var(--ease);
+}
+
+.filter-count {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .filter-btn:hover {
+    border-color: var(--accent-text);
+  }
+}
+
+.filter-btn:active {
+  scale: .96;
+}
+
+.filter-btn[aria-pressed="true"] {
+  border-color: var(--accent-text);
+  background: var(--accent-text);
+  color: #fff;
+}
+
+.filter-btn[aria-pressed="true"] .filter-count {
+  color: inherit;
+}
+
+.slider .project[hidden] {
+  display: none;
+}
+
 .slider {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: calc((100% - 2 * 16px) / 3);
   gap: 16px;
-  margin-top: 32px;
+  margin-top: 20px;
   padding-bottom: 20px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -1372,8 +1887,8 @@ a, button, summary, input {
   scroll-snap-align: start;
 }
 
-/* Wide screens: four cards in one row, the rest behind the arrows. */
-@media (min-width: 1200px) {
+/* Wide screens: four cards in one row beside the sidebar, the rest behind the arrows. */
+@media (min-width: 1440px) {
   .slider {
     grid-auto-columns: calc((100% - 3 * 16px) / 4);
   }
@@ -1412,6 +1927,205 @@ a, button, summary, input {
 .mini .project-desc {
   font-size: var(--step-small);
   line-height: 1.55;
+}
+
+/* With script.js a card shows its picture, title and result; the rest opens in the pop-up. */
+.js .slider .project {
+  position: relative;
+}
+
+.js .slider .project :is(.media-note, .project-tools, .project-links, .project-more, .project-thumbs),
+.js .slider .project:has(.project-result) .project-desc {
+  display: none;
+}
+
+.js .slider .project .project-result {
+  margin-top: 10px;
+  font-size: var(--step-body);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+/* Cards with no result line show the start of the description instead. */
+.js .slider .project .project-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.project-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.project-open:focus-visible {
+  outline: 0;
+}
+
+.slider .project:has(.project-open:focus-visible) {
+  box-shadow: var(--emboss), var(--ring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .slider .project:has(.project-open:hover) h3 {
+    color: var(--accent-text);
+  }
+}
+
+.project-spot {
+  grid-row: span 2;
+}
+
+/* The pop-up: the card's own article, picture on the left and the words on the right, all on one screen.
+   Only the "How I did it" list, once opened, scrolls inside the words. */
+.mail-dialog.project-dialog {
+  --tall: min(90dvh, 900px);
+  width: min(1200px, 94vw);
+  max-height: var(--tall);
+  overflow: hidden;
+}
+
+.project-dialog .project {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-rows: none;
+  max-height: var(--tall);
+  box-shadow: none;
+}
+
+.project-dialog .project-open {
+  display: none;
+}
+
+.project-dialog .mini .project-media {
+  align-self: stretch;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background: var(--surface);
+}
+
+.project-dialog .mini .project-media > img,
+.project-dialog .mini .project-media > svg,
+.project-dialog .project-video {
+  flex: 0 1 auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: calc(var(--tall) - 110px);
+  aspect-ratio: auto;
+  object-fit: contain;
+  object-position: center;
+}
+
+.project-dialog .project-media:has(.project-thumbs) > img {
+  max-height: calc(var(--tall) - 170px);
+}
+
+.project-dialog .project-thumbs {
+  flex: none;
+  margin: 0;
+  padding: 0;
+}
+
+.project-dialog .project-thumbs .photo-open {
+  aspect-ratio: auto;
+  height: 64px;
+}
+
+.project-dialog .media-note {
+  flex: none;
+  margin: 0;
+}
+
+.project-dialog .mini .card-body {
+  max-height: var(--tall);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 56px clamp(24px, 3vw, 40px) 32px;
+}
+
+.project-dialog .mini .card-body h3 {
+  padding-right: 32px;
+  font-size: var(--step-title);
+  line-height: 1.15;
+}
+
+.project-dialog .mini .project-desc {
+  font-size: var(--step-body);
+  line-height: 1.55;
+}
+
+/* Tools as a row of logos with their names (script.js) */
+.project-tools:has(.tool-chip) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.tool-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.tool-chip img {
+  width: 16px;
+  height: 16px;
+}
+
+/* Phones: the picture over the words, held to 40% of the screen so the title, result and links show first. */
+@media (max-width: 767px) {
+  .mail-dialog.project-dialog {
+    overflow-y: auto;
+  }
+
+  .project-dialog .project {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: none;
+  }
+
+  .project-dialog .mini .project-media {
+    padding: 16px;
+  }
+
+  .project-dialog .mini .project-media > img,
+  .project-dialog .mini .project-media > svg,
+  .project-dialog .project-video,
+  .project-dialog .project-media:has(.project-thumbs) > img {
+    max-height: 40dvh;
+  }
+
+  .project-dialog .mini .card-body {
+    display: flex;
+    flex-direction: column;
+    max-height: none;
+    overflow: visible;
+    padding: 24px;
+  }
+
+  /* The links come up under the result, so they show without scrolling. */
+  .project-dialog .card-body > .project-links {
+    order: 1;
+    margin-top: 16px;
+  }
+
+  .project-dialog .card-body > :is(.project-desc, .project-tools, .project-more) {
+    order: 2;
+  }
 }
 
 /* Websites I run */
@@ -1574,6 +2288,25 @@ a, button, summary, input {
 .exp-panel {
   position: sticky;
   top: 104px;
+}
+
+/* Side by side, the heading spans both columns so the logo box starts level with the first job card. */
+@media (min-width: 960px) {
+  .exp-grid {
+    row-gap: 48px;
+  }
+
+  .exp-grid > div:first-child {
+    display: contents;
+  }
+
+  .exp-grid .title {
+    grid-column: 1 / -1;
+  }
+
+  .exp-grid .jobs {
+    margin-top: 0;
+  }
 }
 
 .exp-frame {
@@ -1773,10 +2506,26 @@ a, button, summary, input {
 
 .cert {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 24px;
-  align-items: baseline;
-  padding: 10px 0;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 12px 0;
+}
+
+/* The issuer's own logo in its colours, on a white tile so every mark sits the same size. */
+.cert-logo {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.cert-logo img {
+  max-width: 32px;
+  height: auto;
 }
 
 .cert-name {
@@ -1953,8 +2702,7 @@ a, button, summary, input {
   font-family: var(--sans);
 }
 
-.contact-list a,
-.foot-legal a {
+.contact-list a {
   display: inline-block;
   padding-block: 4px;
 }
@@ -1984,76 +2732,6 @@ a, button, summary, input {
   margin-top: 12px;
   color: var(--accent-text);
   font-size: var(--step-small);
-}
-
-/* Footer */
-
-.site-footer {
-  padding: 72px 0 32px;
-}
-
-.foot-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) repeat(3, minmax(0, 2fr));
-  gap: 40px;
-}
-
-.foot-brand p {
-  max-width: 40ch;
-  margin-top: 18px;
-  color: var(--muted);
-  font-size: var(--step-small);
-}
-
-.foot-built strong {
-  color: var(--ink);
-}
-
-.foot-col {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-}
-
-.foot-col .label {
-  margin-bottom: 8px;
-}
-
-.foot-col a {
-  justify-self: start;
-  padding: 6px 0;
-  color: var(--muted);
-  font-size: var(--step-small);
-  transition: color .25s var(--ease);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .foot-col a:hover {
-    color: var(--ink);
-  }
-}
-
-.foot-legal {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 56px;
-    color: var(--dim);
-  font-family: var(--sans);
-  font-size: var(--step-small);
-}
-
-.foot-legal a {
-  align-self: start;
-  color: var(--muted);
-  text-decoration: none;
-  transition: color .25s var(--ease);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .foot-legal a:hover {
-    color: var(--ink);
-  }
 }
 
 /* Photo viewer */
@@ -2407,6 +3085,88 @@ html.lenis,
   transition: none;
 }
 
+/* Boxes in every view, after the reference dashboard the user picked: each section's content sits on one
+   tinted panel as white cards with a hairline and a soft shadow, the same tokens as the overview tiles. */
+:is(.bio-grid, .journey, .exp-grid, .skills > .wrap, .cred-grid, .faq-grid) {
+  padding: clamp(16px, 3vw, 40px);
+  border-radius: calc(var(--radius-card) + 8px);
+  background: var(--panel-bg);
+}
+
+:is(.bio-grid > div, .bio-photo, .journey-steps, .job, .exp-frame, .tool-group, .certs, .education, .faq-list details),
+.mail-dialog {
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-card);
+  background: var(--box-bg);
+  box-shadow: var(--box-shadow);
+}
+
+:is(.bio-grid > div, .journey-steps, .job, .tool-group, .education) {
+  padding: clamp(20px, 2.4vw, 32px);
+}
+
+.certs {
+  padding: 8px clamp(20px, 2.4vw, 32px);
+}
+
+.jobs,
+.faq-list {
+  display: grid;
+  gap: 12px;
+}
+
+.tool-group {
+  margin-top: 12px;
+}
+
+.faq-list details {
+  padding: 4px clamp(16px, 2vw, 24px);
+}
+
+/* The sidebar: a soft white box with the profile over a hairline, and the current view a white card. */
+.side-profile {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--box-border);
+}
+
+.site-nav .nav-links > a {
+  border: 1px solid transparent;
+}
+
+.site-nav .nav-links > a.active {
+  border-color: var(--box-border);
+  background: var(--box-bg);
+  box-shadow: var(--box-shadow);
+}
+
+@media (min-width: 768px) {
+  body {
+    /* Room for four 44px contact buttons inside the inset box. */
+    --side: clamp(244px, 18vw, 268px);
+  }
+
+  .site-nav,
+  .site-nav.nav-hidden {
+    inset: 12px auto 12px 12px;
+    width: calc(var(--side) - 12px);
+    overflow: hidden;
+    border: 1px solid var(--box-border);
+    border-radius: calc(var(--radius-card) + 8px);
+    background: var(--bg);
+    box-shadow: var(--box-shadow);
+  }
+
+  .nav-inner {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .nav-panel {
+    background: var(--bg);
+  }
+}
+
 /* Narrower desktops */
 
 @media (max-width: 1199px) and (min-width: 960px) {
@@ -2416,86 +3176,51 @@ html.lenis,
   }
 }
 
-/* Tablet and phone */
+/* Phone: the bar and the drawer (tablets and up get the sidebar) */
 
-@media (max-width: 959px) {
+@media (max-width: 767px) {
   .nav-inner {
     height: 64px;
     gap: 12px;
   }
 
-  .nav-links {
+  /* The Menu button slides the sidebar in from the left, under the bar, and dims the page. */
+  .nav-panel {
     position: fixed;
-    inset: 64px 0 auto 0;
-    display: grid;
-    gap: 0;
-    padding: 8px var(--margin) 24px;
-    background: var(--bg);
-    transform: translateY(-8px);
-    opacity: 0;
+    inset: 64px auto 0 0;
+    gap: 32px;
+    width: min(320px, 86vw);
+    padding: 24px 16px 32px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--surface);
+    box-shadow: 0 0 0 100vmax transparent;
+    clip-path: inset(0 -100vmax -100vmax 0);
+    transform: translateX(-100%);
     visibility: hidden;
-    transition: opacity .25s var(--ease), transform .25s var(--ease), visibility .25s;
+    transition: transform .3s var(--ease), box-shadow .3s var(--ease), visibility .3s;
   }
 
-  .nav-links.open {
+  .nav-panel.open {
+    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--ink) 32%, transparent);
     transform: none;
-    opacity: 1;
     visibility: visible;
   }
 
-  .nav-links > a,
-  .nav-work-toggle {
-    padding: 14px 0;
-    color: var(--ink);
-    font-size: var(--step-lead);
+  /* A tap on the dimmed page only closes the drawer. */
+  body:has(.nav-panel.open) > :not(.site-nav) {
+    pointer-events: none;
   }
 
   .nav-toggle {
     display: inline-flex;
     align-items: center;
   }
+}
 
-  /* Phone: inside the open menu the tiles become a list under Work. */
-  .nav-work-toggle {
-    width: 100%;
-  }
+/* Tablet and phone */
 
-  .work-panel {
-    position: static;
-    padding: 0;
-    box-shadow: none;
-  }
-
-  .js .work-panel {
-    display: none;
-  }
-
-  .js .work-panel.is-open {
-    display: block;
-  }
-
-  .work-tiles {
-    grid-template-columns: 1fr;
-    gap: 6px;
-    padding-bottom: 8px;
-  }
-
-  .work-tile {
-    grid-template-columns: 28px 1fr;
-    justify-items: start;
-    column-gap: 14px;
-    row-gap: 2px;
-    padding: 12px 14px;
-    text-align: left;
-  }
-
-  .work-tile img,
-  .work-all {
-    grid-row: span 2;
-    align-self: center;
-    margin: 0;
-  }
-
+@media (max-width: 959px) {
   .hero-grid,
   .method-grid,
   .exp-grid,
@@ -2504,16 +3229,6 @@ html.lenis,
   .contact-inner,
   .clients {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* Footer on smaller screens: the brand across the top, the link lists two by two */
-  .foot-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px 24px;
-  }
-
-  .foot-brand {
-    grid-column: 1 / -1;
   }
 
   .clients-copy {
@@ -2529,7 +3244,7 @@ html.lenis,
     text-align: left;
   }
 
-  .hero-portrait img {
+  .hero-portrait > img {
     width: 96px;
   }
 
@@ -2553,10 +3268,6 @@ html.lenis,
     grid-template-columns: minmax(0, 1fr);
     row-gap: 8px;
   }
-
-  .foot-legal {
-    flex-direction: column;
-  }
 }
 
 @media (max-width: 599px) {
@@ -2569,7 +3280,12 @@ html.lenis,
   }
 
   .cert {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .cert-logo {
+    grid-row: span 2;
+    align-self: start;
   }
 
   .tool-group {
@@ -2594,26 +3310,19 @@ html.lenis,
 /* In-page links: press, travel, arrive.
    1. A pink line draws under the link (and stays under the section being read). */
 
-.nav-links > a,
-.nav-work-toggle,
-.foot-col a {
+.nav-links > a {
   text-decoration: underline transparent 1px;
   text-underline-offset: 8px;
   transition: color .25s var(--ease), text-decoration-color .25s var(--ease);
 }
 
 .nav-links > a:focus-visible,
-.nav-links > a.active,
-.nav-work-toggle:focus-visible,
-.nav-work-toggle.active,
-.foot-col a:focus-visible {
+.nav-links > a.active {
   text-decoration-color: var(--accent-text);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .nav-links > a:hover,
-  .nav-work-toggle:hover,
-  .foot-col a:hover {
+  .nav-links > a:hover {
     text-decoration-color: var(--accent-text);
   }
 }
@@ -2676,23 +3385,20 @@ html.lenis,
    `scale: none` on the elements it brought in (tabs, photos). */
 .nav-toggle,
 .copy-btn,
-.video-toggle,
 .lightbox-close,
 .photo-open {
   transition: scale .2s var(--ease);
 }
 
-:is(.nav-toggle, .copy-btn, .video-toggle, .lightbox-close, .mail-close, .photo-open, .site-tab, .slider-btn, .cell):active:not(:disabled) {
+:is(.nav-toggle, .copy-btn, .lightbox-close, .mail-close, .photo-open, .site-tab, .slider-btn, .cell):active:not(:disabled) {
   scale: .96 !important;
 }
 
-/* Fields, after n8n.io: sections are told apart by a step in tone, not a line.
-   Inside a grey field the cards step back up to the page white. */
+/* Fields, after n8n.io. The grey band is gone now that each view's content sits on its own tinted panel (the boxes below). */
 .skills,
 .faq {
   --surface: #fafbfd;
   --surface-2: #ffffff;
-  background: #f0f2f7;
 }
 
 /* n8n's dark panel: the closing contact sits on rounded charcoal. */
@@ -3087,22 +3793,6 @@ html.lenis,
   }
 }
 
-/* Pause: the hero workflow and the website tour move by themselves, so each can be stopped. */
-.motion-toggle {
-  min-height: 44px;
-  padding: 8px 18px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--sans);
-  font-size: var(--step-small);
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 4px;
-}
-
 .flow-actions {
   align-items: center;
   gap: 8px;
@@ -3119,12 +3809,12 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
-:is(a:not(.btn, .cell), summary, .expand, .motion-toggle):active {
+:is(a:not(.btn, .cell), summary, .expand):active {
   opacity: .6;
 }
 
-.work-tile:active {
-  scale: .97;
+.slider .project:has(.project-open:active) {
+  scale: .98;
 }
 
 :is(.btn, .cell, .expand, summary, [role="tab"]) {
@@ -3137,9 +3827,7 @@ html {
   .brand,
   .card-link,
   .cert-date a,
-  .contact-list a,
-  .foot-col a,
-  .foot-legal a {
+  .contact-list a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -3160,23 +3848,6 @@ html {
   .project-links a {
     padding-block: 6px;
   }
-
-  .foot-col {
-    gap: 0;
-  }
-}
-
-@media (pointer: coarse) and (min-width: 960px) {
-  .nav-links {
-    gap: 8px;
-  }
-
-  .nav-links > a,
-  .nav-work-toggle {
-    justify-content: center;
-    min-width: 44px;
-    padding-inline: 8px;
-  }
 }
 
 /* How I work on a phone: the canvas shrinks to fit, so its labels are sized against the shrink to stay readable. */
@@ -3196,13 +3867,24 @@ html {
   }
 }
 
+/* Small phones: a smaller photo leaves the four contact buttons 44px each beside it. */
+@media (max-width: 379px) {
+  .hero-portrait > img {
+    width: 72px;
+  }
+
+  .hero-portrait {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+}
+
 /* A phone on its side: the first screen still carries the claim and the actions. */
 @media (max-height: 500px) and (max-width: 959px) {
   .hero {
     padding-top: 80px;
   }
 
-  .hero-portrait img {
+  .hero-portrait > img {
     width: 64px;
   }
 
@@ -3212,15 +3894,6 @@ html {
 
   .hero-grid {
     gap: 16px;
-  }
-
-  .hero-sub {
-    margin-top: 12px;
-    font-size: var(--step-body);
-  }
-
-  .hero-actions {
-    margin-top: 16px;
   }
 }
 
@@ -3250,7 +3923,6 @@ html {
 }
 
 /* Calls to action: large, with the label filling about half the button. */
-.hero-actions .btn,
 .contact-cta .btn {
   min-height: 60px;
   padding-inline: 3.5rem;
@@ -3262,10 +3934,6 @@ html {
 }
 
 @media (max-width: 599px) {
-  .hero-actions {
-    display: grid;
-  }
-
   .nav-actions .btn {
     padding-inline: 16px;
   }
@@ -3284,4 +3952,124 @@ html {
 
 .edu-title {
   text-wrap: balance;
+}
+
+/* Contact form as liquid glass (asked for on 2026-12-14), after Apple's materials: a translucent sheet that
+   blurs and saturates the page behind it, a bright edge with light catching the top, and a deep soft shadow.
+   Only #mailDialog; the WhatsApp, Discord and project pop-ups stay solid. Text sits on a tint dense enough
+   for AA contrast even over a dark picture (white at .72 over black still lands at a light grey). */
+#mailDialog {
+  border: 1px solid rgba(255, 255, 255, .7);
+  background: rgba(255, 255, 255, .72);
+  /* Materialize: the glass thickens (blur and saturation) as the sheet scales in, and thins the same way out. */
+  -webkit-backdrop-filter: blur(0) saturate(100%);
+  backdrop-filter: blur(0) saturate(100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .25), 0 2px 6px rgba(20, 23, 31, .06), 0 32px 80px rgba(20, 23, 31, .22);
+  transition: opacity .25s var(--ease), translate .3s var(--ease), scale .3s var(--ease), backdrop-filter .3s var(--ease), -webkit-backdrop-filter .3s var(--ease), overlay .3s allow-discrete, display .3s allow-discrete;
+}
+
+#mailDialog[open] {
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+}
+
+@starting-style {
+  #mailDialog[open] {
+    -webkit-backdrop-filter: blur(0) saturate(100%);
+    backdrop-filter: blur(0) saturate(100%);
+  }
+}
+
+/* A light dim only: the page has to show through for the glass to have something to bend. */
+#mailDialog::backdrop {
+  background: rgba(20, 23, 31, .18);
+}
+
+#mailDialog .mail-label {
+  color: var(--muted);
+}
+
+#mailDialog :is(input, textarea) {
+  border-color: rgba(255, 255, 255, .85);
+  background: rgba(255, 255, 255, .55);
+  box-shadow: inset 0 1px 2px rgba(20, 23, 31, .06);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #mailDialog :is(input, textarea):hover {
+    border-color: var(--line-strong);
+  }
+}
+
+#mailDialog :is(input, textarea):focus {
+  border-color: var(--accent-text);
+  background: rgba(255, 255, 255, .85);
+  box-shadow: 0 0 0 3px rgba(255, 145, 172, .35);
+}
+
+#mailDialog .mail-close {
+  border: 1px solid rgba(255, 255, 255, .8);
+  background: rgba(255, 255, 255, .5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 2px 8px rgba(20, 23, 31, .08);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #mailDialog .mail-close:hover {
+    background: rgba(255, 255, 255, .85);
+  }
+}
+
+/* Send stays the solid pink, with the same light on its top edge, and answers the press at once. */
+#mailDialog .mail-send {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 6px 16px rgba(20, 23, 31, .14);
+  transition: scale .1s var(--ease), background-color .25s var(--ease);
+}
+
+#mailDialog .mail-send:active:not(:disabled) {
+  scale: .97;
+}
+
+/* Fade only, no scale, for anyone who asked for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  #mailDialog,
+  #mailDialog[open] {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+/* Solid again where glass cannot be drawn, or where the visitor asked for less transparency or more contrast. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #mailDialog {
+    background: var(--box-bg);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  #mailDialog,
+  #mailDialog[open] {
+    background: var(--box-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  #mailDialog :is(input, textarea) {
+    border-color: var(--line-strong);
+    background: var(--paper);
+  }
+}
+
+@media (prefers-contrast: more) {
+  #mailDialog,
+  #mailDialog[open] {
+    border: 2px solid var(--ink);
+    background: var(--box-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  #mailDialog :is(input, textarea) {
+    border-color: var(--line-strong);
+    background: var(--paper);
+  }
 }

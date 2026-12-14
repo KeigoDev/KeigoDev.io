@@ -22,6 +22,9 @@ async function open(path) {
 {
   const { page, check } = await open('/');
   if (!(await page.evaluate(() => !!window.gsap))) fails.push('home: motion scripts did not load');
+  // The workflow canvas lives at the top of the Work view.
+  await page.$eval('a[href="#work"]', a => a.click());
+  await page.waitForTimeout(600);
   // The hero canvas draws every node (2 triggers, 5 steps, 4 agent tools, the end), a wire between each step,
   // the prompt with its request, and every tool logo resolves.
   const flow = await page.evaluate(() => {
@@ -55,26 +58,96 @@ async function open(path) {
     return { nodes: document.querySelectorAll('.flow-view[data-flow="hero"] .flow-node').length, gone: end.hidden, note: document.querySelector('.flow-live').textContent };
   });
   if (reveal.nodes !== 22 || !reveal.gone || !reveal.note.includes('Supplier risk view')) fails.push(`home: hero + did not reveal its chapters ${JSON.stringify(reveal)}`);
-  // The hero's certification row: five issuer marks that load, each named, linking to the certificates.
-  const certs = await page.$eval('.hero-certs', row => ({
-    marks: [...row.querySelectorAll('img')].filter(img => img.complete && img.naturalWidth && img.alt).length,
-    target: !!document.querySelector(row.getAttribute('href')), text: row.textContent
+  // Back to the overview for its own checks.
+  await page.$eval('a[href="#top"]', a => a.click());
+  await page.waitForTimeout(600);
+  // The overview's Credentials tile names the five issuers and opens the certificates.
+  const certs = await page.$eval('.peek-certs', tile => ({
+    target: !!document.querySelector(tile.getAttribute('href')), text: tile.textContent
   }));
-  if (certs.marks !== 5 || !certs.target || !certs.text.includes('Certified by')) fails.push(`home: certification row ${JSON.stringify(certs)}`);
+  if (!certs.target || !/AWS, IBM, SAP, Google and Meta/.test(certs.text)) fails.push(`home: certification tile ${JSON.stringify(certs)}`);
+  // Overview, as a dashboard: no hero buttons, text-only tiles with no icons, and the one picture strip is
+  // the tools: the Tools view's own tools, logo and name, drifting slowly and stopping while hovered. No pause button.
+  const overview = await page.evaluate(() => ({
+    actions: !!document.querySelector('.hero-actions'),
+    peekPictures: document.querySelectorAll('.peek img, .peek-shot, .peek-logos').length,
+    icons: document.querySelectorAll('.bento svg, .bento .peek-icon').length, // no icon tiles: the user found them too AI
+    pause: !!document.querySelector('#toolPause, .tool-strip button'),
+    strip: [...document.querySelectorAll('#toolStrip ul:not([aria-hidden]) .tile')].map(t => [t.querySelector('img') ? 1 : 0, t.textContent.trim()]),
+    tools: [...document.querySelectorAll('#toolGroups .tile')].map(t => t.textContent.trim()),
+    copy: document.querySelector('#toolStrip ul[aria-hidden="true"]')?.children.length
+  }));
+  const stripX = () => page.$eval('.tool-track', t => new DOMMatrix(getComputedStyle(t).transform).m41);
+  const x0 = await stripX();
+  await page.waitForTimeout(600);
+  const x1 = await stripX();
+  await page.hover('.tool-run');
+  await page.waitForTimeout(100);
+  const x2 = await stripX();
+  await page.waitForTimeout(500);
+  const x3 = await stripX();
+  await page.mouse.move(0, 0);
+  if (overview.actions || overview.peekPictures || overview.icons || overview.pause || overview.strip.length !== overview.tools.length || overview.copy !== overview.tools.length
+    || overview.strip.some(([logo, name], i) => name !== overview.tools[i] || (!logo && !/GEP|Zephyr/.test(name))) || !(x1 < x0) || x3 !== x2) {
+    fails.push(`home: overview ${JSON.stringify({ ...overview, strip: overview.strip.length, tools: overview.tools.length, moved: x0 - x1, hovered: x2 - x3 })}`);
+  }
   // The whole How I work canvas is visible at every step, and runs in the site's pink.
   const method = await page.$$eval('.flow-view[data-flow="method"] .flow-node', nodes => nodes.map(n => Number(getComputedStyle(n).opacity)));
   if (Math.min(...method) < 0.35) fails.push('home: How I work hides part of its workflow');
   const run = await page.$eval('.flow-view[data-flow="method"]', v => getComputedStyle(v).getPropertyValue('--pink').trim());
   if (run !== '#ff91ac') fails.push(`home: How I work runs in ${run}`);
-  // All 26 tools are listed without opening anything.
+  // All 26 tools are listed in the Tools view without opening anything.
+  await page.$eval('a[href="#skills"]', a => a.click());
   const tools = await page.$$eval('#toolGroups .tile', t => t.filter(x => x.checkVisibility()).length);
+  await page.$eval('a[href="#top"]', a => a.click());
   if (tools !== 26) fails.push(`home: ${tools} of 26 tools on show`);
-  // The main project is the largest picture in its section.
-  const sizes = await page.$$eval('.deck .project-media', m => m.map(x => x.getBoundingClientRect().width * x.getBoundingClientRect().height));
-  if (Math.max(...sizes) !== sizes[0]) fails.push('home: the first project is not the largest');
-  // The contact sheet is solid.
-  const sheet = await page.$eval('#mailDialog', d => { const s = getComputedStyle(d); return [s.backdropFilter, s.backgroundImage, s.backgroundColor].join(); });
-  if (sheet !== 'none,none,rgb(250, 251, 253)') fails.push(`home: contact sheet is not solid (${sheet})`);
+  // Work: the workflow canvas sits above the projects, all twelve as same-sized cards in one scrolling row,
+  // and no drop-down is left in the menu.
+  await page.$eval('a[href="#work"]', a => a.click());
+  await page.waitForTimeout(400);
+  const cards = await page.evaluate(() => {
+    const list = [...document.querySelectorAll('#work .slider > .project')];
+    const flow = document.querySelector('#work .flow-view[data-flow="hero"]');
+    return {
+      count: list.length,
+      flowFirst: !!flow && flow.checkVisibility() && flow.getBoundingClientRect().top < document.querySelector('#work .slider').getBoundingClientRect().top,
+      widths: new Set(list.map(c => Math.round(c.getBoundingClientRect().width))).size,
+      buttons: list.filter(c => c.querySelector('.project-open')).length,
+      dropdown: !!document.querySelector('#workToggle, #workPanel, .work-tile, .nav-caret, .deck')
+    };
+  });
+  if (cards.count !== 12 || !cards.flowFirst || cards.widths !== 1 || cards.buttons !== 12 || cards.dropdown) fails.push(`home: work cards ${JSON.stringify(cards)}`);
+  // Filters by type: each shows only its tagged cards with the right count, and All brings back the 12.
+  const filters = await page.$$eval('.filter-btn', buttons => buttons.map(b => {
+    b.click();
+    const shown = [...document.querySelectorAll('.slider .project')].filter(c => c.checkVisibility());
+    const tags = b.dataset.filter.split(' ').filter(Boolean);
+    const right = shown.every(c => !tags.length || tags.some(t => c.dataset.tags.split(' ').includes(t)));
+    return [b.textContent.trim().split(' ')[0], shown.length, +b.querySelector('.filter-count').textContent, right, b.getAttribute('aria-pressed')];
+  }));
+  await page.click('.filter-btn[data-filter=""]');
+  const afterAll = await page.$$eval('.slider .project', cs => cs.filter(c => c.checkVisibility()).length);
+  if (filters.length < 4 || filters.some(([, shown, count, right, pressed]) => !shown || shown !== count || !right || pressed !== 'true') || filters[0][1] !== 12 || afterAll !== 12) {
+    fails.push(`home: project filters ${JSON.stringify({ filters, afterAll })}`);
+  }
+  await page.$eval('a[href="#top"]', a => a.click());
+  // The contact sheet is liquid glass: it blurs the page behind through a translucent white, and turns solid
+  // for someone who asked their system for more contrast.
+  const glassOf = () => page.evaluate(async () => {
+    const d = document.querySelector('#mailDialog');
+    d.showModal();
+    await new Promise(done => setTimeout(done, 450)); // past the materialize transition
+    const s = getComputedStyle(d);
+    const out = { blur: s.backdropFilter || s.webkitBackdropFilter, alpha: +(s.backgroundColor.match(/[\d.]+(?=\))/)?.[0] ?? 1), rgba: s.backgroundColor.startsWith('rgba') };
+    d.close();
+    return out;
+  });
+  const glass = await glassOf();
+  if (!/blur\([1-9]\d*px\)/.test(glass.blur) || !glass.rgba || !(glass.alpha < 1)) fails.push(`home: contact sheet is not glass ${JSON.stringify(glass)}`);
+  await page.emulateMedia({ contrast: 'more' });
+  const solid = await glassOf();
+  await page.emulateMedia({ contrast: null });
+  if (solid.rgba || /blur/.test(solid.blur)) fails.push(`home: contact sheet stays glass with more contrast ${JSON.stringify(solid)}`);
   // Landing on a section marks its heading, also with reduced motion.
   const cue = await page.evaluate(() => { window.arrive(document.querySelector('#skills')); return document.querySelector('#skills .title').classList.contains('is-arriving'); });
   if (!cue) fails.push('home: arrival cue did not mark the heading');
@@ -95,32 +168,204 @@ async function open(path) {
     };
   });
   if (type.mono.length || type.other.length || type.pink.length) fails.push(`home: type ${JSON.stringify(type)}`);
-  // The Work panel: the button opens it, every tile points at a real project card, a tile closes it,
-  // and Esc closes it with focus back on the button.
-  // Opened from the keyboard: focusing the bar brings it back even when it has slid away on scroll.
-  await page.focus('#workToggle');
-  await page.keyboard.press('Enter');
+  // Dashboard: one view at a time. Each link shows its view's sections and marks its nav item; a link
+  // into another view lands on its target; Back returns to the view before.
+  const go = hash => page.$eval(`a[href="${hash}"]`, a => a.click());
+  const shownNow = () => page.$$eval('main > section', s => s.filter(x => !x.hidden).map(x => x.id).join());
+  const views = { top: 'top', 'about-me': 'about-me,credentials', about: 'about', work: 'work,clients', experience: 'experience', skills: 'skills', faq: 'faq,contact' };
+  const wrongViews = [];
+  for (const [id, want] of Object.entries(views)) {
+    await go(`#${id}`);
+    await page.waitForTimeout(300);
+    const marked = await page.evaluate(id => document.querySelector(`.nav-links > a[href="#${id}"]`).getAttribute('aria-current') === 'page', id);
+    const got = await shownNow();
+    if (got !== want || !marked) wrongViews.push(`${id}:${got}:${marked}`);
+  }
+  // Any in-page link deep into another view (here the websites, inside Work) opens that view at its target.
+  await page.evaluate(() => { const a = Object.assign(document.createElement('a'), { href: '#clients' }); document.body.append(a); a.click(); a.remove(); });
+  await page.waitForTimeout(1800);
+  const landed = await page.$eval('#clients', el => Math.round(el.getBoundingClientRect().top));
+  const viewAfterJump = await shownNow();
+  await page.goBack();
+  await page.waitForTimeout(400);
+  const viewAfterBack = await shownNow();
+  if (wrongViews.length || viewAfterJump !== views.work || landed < 0 || landed > 200 || viewAfterBack !== views.faq) {
+    fails.push(`home: dashboard ${JSON.stringify({ wrongViews, viewAfterJump, landed, viewAfterBack })}`);
+  }
+  await go('#top');
+  // Profile: a verified badge beside the name, then one row of four buttons with their logos. WhatsApp pops up the
+  // number with a chat link, Discord pops up the username and copies it, GitHub and LinkedIn go straight to the
+  // profiles, and Esc closes a pop-up back onto its button. The summary lives in About, not the first screen.
+  // The page ends with its last view: no footer.
+  const profile = await page.evaluate(() => {
+    const box = document.querySelector('.side-profile');
+    const items = [...box.querySelectorAll('.side-links li > *')];
+    return {
+      badge: !!box.querySelector('.side-name .verified[aria-label="Verified"]'),
+      names: items.map(el => el.textContent.trim()).join(),
+      logos: items.filter(el => el.querySelector('img')).length,
+      tops: new Set(items.map(el => Math.round(el.getBoundingClientRect().top))).size,
+      links: [...box.querySelectorAll('.side-links a')].map(a => [a.href, a.target].join(' ')),
+      oldLines: !!document.querySelector('.side-role, .side-status, .hero-sub, .discord-copy'),
+      footer: !!document.querySelector('footer, .site-footer')
+    };
+  });
+  const wantLinks = ['https://github.com/KeigoDev _blank', 'https://www.linkedin.com/in/matthew-ferrer-profile/ _blank'];
+  if (!profile.badge || profile.oldLines || profile.footer || profile.names !== 'WhatsApp,GitHub,LinkedIn,Discord' || profile.logos !== 4
+    || profile.tops !== 1 || JSON.stringify(profile.links) !== JSON.stringify(wantLinks)) fails.push(`home: profile ${JSON.stringify(profile)}`);
+  const popup = async (name, copy) => {
+    await page.click(`.side-profile [data-dialog="${name}"]`);
+    await page.waitForTimeout(300);
+    const seen = await page.evaluate(async ({ name, copy }) => {
+      let got = '';
+      navigator.clipboard.writeText = async text => { got = text; };
+      const dialog = document.getElementById(name);
+      const open = dialog.open && dialog.contains(document.activeElement);
+      if (copy) {
+        dialog.querySelector('.app-copy').click();
+        await new Promise(r => setTimeout(r, 50));
+      }
+      return { open, text: dialog.textContent, chat: !!dialog.querySelector('a[href="https://wa.me/639452374753"][target="_blank"]'), got };
+    }, { name, copy });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    const after = await page.evaluate(name => ({ closed: !document.getElementById(name).open, back: document.activeElement.dataset.dialog === name }), name);
+    return { ...seen, ...after };
+  };
+  const wa = await popup('waDialog', false);
+  if (!wa.open || !wa.text.includes('+63 945 237 4753') || !wa.chat || !wa.closed || !wa.back) fails.push(`home: WhatsApp pop-up ${JSON.stringify({ ...wa, text: undefined })}`);
+  const dc = await popup('discordDialog', true);
+  if (!dc.open || !dc.text.includes('keigo.kei') || dc.got !== 'keigo.kei' || !dc.closed || !dc.back) fails.push(`home: Discord pop-up ${JSON.stringify({ ...dc, text: undefined })}`);
+  const summary = await page.evaluate(() => document.querySelector('#about-me .intro')?.textContent.startsWith('I build the pipelines') && !document.querySelector('#top').textContent.includes('I build the pipelines'));
+  if (!summary) fails.push('home: the summary is not in About, or still on the first screen');
+  // About: the role, the education and the five certificates; Tools no longer shows the certificates.
+  await go('#about-me');
   await page.waitForTimeout(300);
-  const work = await page.evaluate(() => ({
-    open: document.querySelector('#workPanel').classList.contains('is-open') && document.querySelector('#workToggle').getAttribute('aria-expanded') === 'true',
-    tiles: document.querySelectorAll('.work-tile').length,
-    missing: [...document.querySelectorAll('.work-tile')].map(a => a.getAttribute('href')).filter(h => !document.querySelector(h))
+  // Each certificate shows its issuer's logo, loaded and the same tile size.
+  await page.waitForFunction(() => [...document.querySelectorAll('.cert-logo img')].every(i => i.complete && i.naturalWidth), null, { timeout: 5000 }).catch(() => {});
+  const certLogos = await page.$$eval('.cert', cs => cs.filter(c => {
+    const tile = c.querySelector('.cert-logo'), img = tile?.querySelector('img');
+    return img?.naturalWidth && tile.getBoundingClientRect().width === 48 && img.getBoundingClientRect().width > 12;
+  }).length);
+  if (certLogos !== 5) fails.push(`home: ${certLogos} of 5 certificates show their logo`);
+  const about = await page.evaluate(() => ({
+    role: document.querySelector('#about-me .bio-role')?.checkVisibility() && document.querySelector('#about-me .bio-role').textContent,
+    education: document.querySelector('.education')?.checkVisibility() && document.querySelector('.edu-title').textContent,
+    certs: [...document.querySelectorAll('.cert')].filter(c => c.checkVisibility()).length
   }));
-  await page.click('.work-tile[href="#p-aml"]');
-  const closedByTile = await page.$eval('#workPanel', p => !p.classList.contains('is-open'));
-  await page.focus('#workToggle');
-  await page.keyboard.press('Enter');
+  // How I got here: shown under the summary, dated steps in order, from the BS IT and the capstone to the current role.
+  const journey = await page.evaluate(() => {
+    const list = document.querySelector('#about-me .journey');
+    const steps = [...document.querySelectorAll('#about-me .journey-step')];
+    const dates = steps.map(s => s.querySelector('time')?.getAttribute('datetime')).filter(Boolean);
+    return {
+      shown: !!list?.checkVisibility(),
+      below: !!list && document.querySelector('#about-me .intro').compareDocumentPosition(list) === Node.DOCUMENT_POSITION_FOLLOWING,
+      ordered: dates.length >= 5 && dates.every((d, i) => i === 0 || d >= dates[i - 1]),
+      start: steps[0]?.textContent.includes('BS in Information Technology') && steps.some(s => s.textContent.includes('capstone') && s.querySelector('a[href="#p-capstone"]')),
+      now: steps.at(-1)?.textContent.includes('Analyst and AI context engineer')
+    };
+  });
+  if (Object.values(journey).some(v => !v)) fails.push(`home: How I got here ${JSON.stringify(journey)}`);
+  await go('#skills');
   await page.waitForTimeout(300);
-  await page.focus('.work-tile');
-  await page.keyboard.press('Escape');
-  const closedByEsc = await page.evaluate(() => !document.querySelector('#workPanel').classList.contains('is-open') && document.activeElement.id === 'workToggle');
-  if (!work.open || work.tiles !== 6 || work.missing.length || !closedByTile || !closedByEsc) fails.push(`home: work panel ${JSON.stringify({ ...work, closedByTile, closedByEsc })}`);
+  const certsInTools = await page.$$eval('.cert', cs => cs.filter(c => c.checkVisibility()).length);
+  if (about.role !== 'Full-stack data analyst and AI context engineer' || about.education !== 'BS Information Technology' || about.certs !== 5 || certsInTools) {
+    fails.push(`home: About view ${JSON.stringify({ ...about, certsInTools })}`);
+  }
+  await go('#top');
+  // Overview: six tiles, each opening the view that shows its target.
+  const peeks = await page.$$eval('.peek', ps => ps.map(p => p.getAttribute('href')));
+  const deadPeeks = [];
+  for (const href of peeks) {
+    await page.$eval(`.peek[href="${href}"]`, a => a.click());
+    await page.waitForTimeout(300);
+    if (!(await page.$eval(href, el => el.checkVisibility()))) deadPeeks.push(href);
+    await go('#top');
+  }
+  if (peeks.length !== 6 || deadPeeks.length) fails.push(`home: overview tiles ${JSON.stringify({ peeks, deadPeeks })}`);
+  // Services: a box of plain rows on the overview (no icons), each opening the view its work is in.
+  const services = await page.$$eval('.bento .services .service-list a', as => as.map(a => [a.textContent.trim(), a.getAttribute('href'), !a.querySelector('svg')])); // plain rows, no icons
+  const deadServices = [];
+  for (const [name, href] of services) {
+    await page.$eval(`.services a[href="${href}"]`, a => a.click());
+    await page.waitForTimeout(300);
+    if (!(await page.$eval(href, el => el.checkVisibility()))) deadServices.push(name);
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+    await go('#top');
+  }
+  const names = services.map(s => s[0]).join('|');
+  if (services.length < 6 || !/Websites/.test(names) || !/AI automation/.test(names) || !/GHL/.test(names) || services.some(s => !s[2]) || deadServices.length) {
+    fails.push(`home: services ${JSON.stringify({ services, deadServices })}`);
+  }
+  // Project pop-ups: each card opens the pop-up with its own title, picture and full write-up; Esc closes it,
+  // the card goes back in its place and focus returns to it. A link to a project opens its pop-up.
+  // At 1440x900 every pop-up fits on screen with no scroll, the picture on the left of the words.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await go('#work');
+  await page.waitForTimeout(300);
+  const ids = await page.$$eval('#work .slider > .project', list => list.map(c => c.id));
+  const badPopups = [];
+  for (const id of ids) {
+    await page.$eval(`#${id} .project-open`, b => b.click());
+    await page.waitForTimeout(350);
+    const seen = await page.evaluate(id => {
+      const d = document.querySelector('#projectDialog');
+      const media = d.querySelector('.project-media img, .project-media video, .project-media svg, .cover-term');
+      return d.open && d.querySelector(`#${id} h3`)?.textContent === d.getAttribute('aria-label')
+        && !!media && media.checkVisibility() && d.querySelector('.project-desc').checkVisibility() && d.querySelector('.project-more').checkVisibility()
+        && location.hash === `#${id}`
+        && [d, d.querySelector('.project-media'), d.querySelector('.card-body')].every(el => el.scrollHeight <= el.clientHeight + 1)
+        && d.querySelector('.project-media').getBoundingClientRect().right <= d.querySelector('.card-body').getBoundingClientRect().left + 1
+        && d.getBoundingClientRect().bottom <= innerHeight;
+    }, id);
+    // A thumbnail swaps into the main picture instead of opening another pop-up.
+    const swapped = id !== 'p-capstone' || await page.evaluate(() => {
+      const main = document.querySelector('#projectDialog .project-media > img');
+      const before = main.getAttribute('src');
+      document.querySelector('#projectDialog .photo-open').click();
+      return main.getAttribute('src') !== before && !document.querySelector('.lightbox').open;
+    });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(450);
+    const back = await page.evaluate(id => !document.querySelector('#projectDialog').open && document.querySelector(`#work .slider > #${id}`)
+      && document.activeElement === document.querySelector(`#${id} .project-open`) && location.hash === '#work', id);
+    if (!seen || !back || !swapped) badPopups.push(`${id}:${seen}:${back}:${swapped}`);
+  }
+  await go('#top');
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { const a = Object.assign(document.createElement('a'), { href: '#p-agentflow' }); document.body.append(a); a.click(); a.remove(); });
+  await page.waitForTimeout(400);
+  const deep = await page.evaluate(() => ({ view: !document.querySelector('#work').hidden, open: document.querySelector('#projectDialog').open, title: document.querySelector('#projectDialog h3')?.textContent }));
+  await page.mouse.click(5, 5);
+  await page.waitForTimeout(450);
+  const backdropClosed = await page.$eval('#projectDialog', d => !d.open);
+  if (ids.length !== 12 || badPopups.length || !deep.view || !deep.open || deep.title !== 'AP Reporting Agent Flow' || !backdropClosed) {
+    fails.push(`home: project pop-ups ${JSON.stringify({ count: ids.length, badPopups, deep, backdropClosed })}`);
+  }
+  await go('#about');
   await page.click('.step-toggle[aria-controls="step-3"]');
   if (await page.$eval('#step-3', r => !r.classList.contains('is-open'))) fails.push('home: How I work step did not open');
   // Dropdowns animate their height where the browser supports it.
   const smooth = await page.$eval('.faq-list details', d => getComputedStyle(d, '::details-content').transitionProperty);
   if (!smooth.includes('block-size')) fails.push(`home: dropdowns do not animate height (${smooth})`);
+  // FAQ: the questions recruiters and clients ask, and every link in an answer opens a view where its target shows.
+  const faqWant = ['What services do you offer?', 'Do you take freelance or contract work?', 'Can you work remotely?', 'What did you study?', 'Can I verify your certificates?', 'What is the fastest way to reach you?'];
+  const faqHave = await page.$$eval('.faq-list summary', s => s.map(x => x.textContent.trim()));
+  const faqMissing = faqWant.filter(q => !faqHave.includes(q));
+  const faqLinks = await page.$$eval('.faq-list a[href^="#"]', a => [...new Set(a.map(x => x.getAttribute('href')))]);
+  const faqDead = [];
+  for (const href of faqLinks) {
+    await go('#faq');
+    await page.$eval(`.faq-list a[href="${href}"]`, a => a.click());
+    await page.waitForTimeout(600);
+    if (!(await page.$eval(href, el => el.checkVisibility()))) faqDead.push(href);
+    await page.keyboard.press('Escape');
+  }
+  await go('#top');
+  if (faqHave.length < 8 || faqMissing.length || faqDead.length) fails.push(`home: FAQ ${JSON.stringify({ count: faqHave.length, faqMissing, faqDead })}`);
   // Website tabs slide from the side you move toward: back to the first tab wipes in from the left.
+  await go('#clients');
   await page.locator('#clients').scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
   const tabs = await page.$$('.site-tab');
@@ -129,14 +374,13 @@ async function open(path) {
   await tabs[0].click();
   const wipe = await page.$eval('.site-shot.is-on', s => s.style.clipPath);
   if (!/^inset\(0% [\d.]+% 0% 0%\)$/.test(wipe)) fails.push(`home: earlier site tab did not slide from the left (${wipe})`);
-  // Whatever moves by itself can be stopped, and nothing moves on without the visitor.
-  for (const button of await page.$$('.motion-toggle')) {
-    await button.evaluate(b => b.scrollIntoView({ block: 'center' }));
-    const was = await button.textContent();
-    await button.click();
-    if ((await button.textContent()) === was) fails.push(`home: ${await button.getAttribute('aria-label')} did not toggle`);
-  }
-  if ((await page.$$('.motion-toggle')).length !== 2) fails.push('home: the hero workflow and the website tour each need a pause button');
+  // No play or pause buttons anywhere: the workflow, the site tour and the video stop off screen and under reduced motion.
+  const playPause = await page.$$eval('button', bs => bs.filter(b => /^(play|pause)\b/i.test(b.textContent.trim()) || b.matches('.motion-toggle, .video-toggle')).length);
+  if (playPause) fails.push(`home: ${playPause} play or pause buttons are still on the page`);
+  // Salon Privé's site link goes to its current address.
+  const salon = await page.$eval('#site-salon .site-actions a', a => a.href);
+  if (salon !== 'https://vipsalonsprive.com/') fails.push(`home: Salon Privé links to ${salon}`);
+  await go('#about');
   await page.click('.step-toggle[aria-controls="step-2"]');
   await page.locator('#about').scrollIntoViewIfNeeded();
   await page.waitForTimeout(6000);
@@ -150,16 +394,130 @@ async function open(path) {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(500);
   if (await page.$eval('#mailDialog', d => d.checkVisibility())) fails.push('home: contact sheet did not close mid-opening');
-  // Submitting with empty fields shakes them.
-  await page.$eval('#mailForm', f => f.requestSubmit());
-  if (!(await page.$eval('#mailName', i => i.classList.contains('shake')))) fails.push('home: empty contact field did not shake');
-  await page.route('https://api.web3forms.com/**', r => r.fulfill({ json: { success: true } }));
-  await page.evaluate(() => Object.entries({ mailName: 'Test', mailEmail: 'test@example.com', mailSubject: 'Test',
-    mailMessage: 'Test message' }).forEach(([id, v]) => { document.getElementById(id).value = v; }));
-  const sent = page.waitForRequest('https://api.web3forms.com/**', { timeout: 5000 }).catch(() => null);
-  await page.$eval('#mailForm', f => f.requestSubmit());
-  if (!(await sent)) fails.push('home: contact form did not send');
+  // Sending, as a visitor does it: open the form from the Message me button, type, press Send. Web3Forms is mocked,
+  // so no real message goes out. Empty or invalid fields block the send and shake.
+  let mode = 'ok';
+  const bodies = [];
+  await page.route('https://api.web3forms.com/**', async r => {
+    bodies.push(r.request().postData() || '');
+    await new Promise(done => setTimeout(done, 400)); // long enough to see the spinner
+    mode === 'abort' ? r.abort() : r.fulfill({ json: { success: mode === 'ok' } });
+  });
+  const openMail = async () => { await page.locator('.mail-open:visible').first().click(); await page.waitForTimeout(400); };
+  const typeAll = async values => { for (const [id, v] of Object.entries(values)) { await page.click('#' + id); await page.keyboard.type(v); } };
+  await openMail();
+  if (!(await page.$eval('#mailDialog', d => d.open && document.activeElement.id === 'mailName'))) fails.push('home: Message me did not open the form on the name field');
+  await page.click('.mail-send');
+  if (!(await page.$eval('#mailName', i => i.classList.contains('shake'))) || bodies.length) fails.push('home: empty contact field did not block the send and shake');
+  await typeAll({ mailName: 'Ada Lovelace', mailEmail: 'ada@', mailSubject: 'Dashboard project', mailMessage: 'Can we talk about a Power BI build?' });
+  await page.click('.mail-send');
+  if (!(await page.$eval('#mailEmail', i => i.classList.contains('shake'))) || bodies.length) fails.push('home: an invalid email did not block the send and shake');
+  await page.fill('#mailEmail', '');
+  await typeAll({ mailEmail: 'ada@example.com' });
+  await page.click('.mail-send');
+  await page.waitForTimeout(100);
+  const sending = await page.$eval('.mail-send', b => b.disabled && b.classList.contains('is-sending') && getComputedStyle(b.querySelector('.mail-spinner')).display !== 'none');
+  await page.waitForTimeout(700);
+  const sentOk = await page.evaluate(() => !document.querySelector('#mailDone').hidden && document.activeElement.id === 'mailDoneTitle'
+    && ['mailName', 'mailEmail', 'mailSubject', 'mailMessage'].every(id => !document.getElementById(id).value));
+  const body = bodies[0] || '';
+  const carried = ['name', 'email', 'subject', 'message', 'access_key'].every(k => body.includes(`name="${k}"`)) && body.includes('Ada Lovelace') && body.includes('ada@example.com');
+  if (bodies.length !== 1 || !sending || !sentOk || !carried) fails.push(`home: contact form send ${JSON.stringify({ requests: bodies.length, sending, sentOk, carried })}`);
+  await page.click('#mailDoneClose');
+  await page.waitForTimeout(400);
+  // A refused or failed send says so, keeps what was typed and lets them try again.
+  for (const failure of ['refused', 'abort']) {
+    mode = failure;
+    await openMail();
+    await typeAll({ mailName: 'Ada', mailEmail: 'ada@example.com', mailSubject: 'Hi', mailMessage: 'Test' });
+    await page.click('.mail-send');
+    await page.waitForTimeout(800);
+    const kept = await page.evaluate(() => /did not send/.test(document.querySelector('#mailStatus').textContent)
+      && !document.querySelector('.mail-send').disabled && document.querySelector('#mailName').value === 'Ada');
+    if (!kept) fails.push(`home: a ${failure} send did not show the error and keep the text`);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    await page.$eval('#mailForm', f => f.reset());
+  }
   check('home');
+}
+
+// Hero workflow layout at 1440 (still, under reduced motion): every workflow and every chapter the + adds keeps
+// each step's label clear of the next step, and the first workflow fits its stage at rest, so nothing is clipped.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  await page.goto(BASE + '/#work', { waitUntil: 'load' });
+  await page.waitForTimeout(1200);
+  const layout = await page.evaluate(() => {
+    const view = document.querySelector('.flow-view[data-flow="hero"]');
+    const tight = [], wide = [];
+    for (let i = 0; i < 3; i++) {
+      window.showHeroFlow(view, i);
+      if (Number(view.dataset.extent) > view.flow.w) wide.push(`${i}: ${view.dataset.extent}`);
+      for (let c = 0; c <= (view.flow.more?.length || 0); c++) {
+        if (c) view.querySelector('.flow-more').click();
+        const k = parseFloat(getComputedStyle(view).getPropertyValue('--k'));
+        const items = [...view.querySelectorAll('.flow-node')].filter(n => !n.hidden).map(n => {
+          const label = n.querySelector('.flow-label');
+          const range = document.createRange();
+          if (label) range.selectNodeContents(label);
+          return { name: label?.textContent, text: label?.textContent ? range.getBoundingClientRect() : null, box: n.firstElementChild.getBoundingClientRect() };
+        });
+        for (const a of items) for (const b of items) {
+          if (!a.text || a === b) continue;
+          for (const r of [b.box, b.text].filter(Boolean)) {
+            const sameRow = a.text.top < r.bottom && r.top < a.text.bottom;
+            if (sameRow && r.left >= a.text.right - 2 && (r.left - a.text.right) / k < 24) tight.push(`${a.name} → ${b.name ?? 'the +'}`);
+          }
+        }
+      }
+    }
+    return { tight: [...new Set(tight)], wide };
+  });
+  if (layout.tight.length || layout.wide.length) fails.push(`hero workflow: steps too close or wider than the stage ${JSON.stringify(layout)}`);
+  await page.close();
+  // With motion: the loop starts while the Work view is hidden (0 wide). Opening Work starts it over, measured,
+  // so each step sits centred on its place and the request box is centred in the frame.
+  const moving = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await moving.goto(BASE + '/', { waitUntil: 'load' });
+  await moving.waitForTimeout(2500);
+  await moving.$eval('a[href="#work"]', a => a.click());
+  await moving.waitForTimeout(1500);
+  const fresh = await moving.evaluate(() => {
+    const view = document.querySelector('.flow-view[data-flow="hero"]');
+    const off = [...view.querySelectorAll('.flow-node')].filter(n => Math.abs(new DOMMatrix(getComputedStyle(n).transform).m41 + n.offsetWidth / 2) > 1).map(n => n.dataset.id);
+    const box = view.querySelector('.flow-prompt').getBoundingClientRect(), frame = view.getBoundingClientRect();
+    return { off, promptOff: Math.round(box.left + box.width / 2 - (frame.left + frame.width / 2)) };
+  });
+  if (fresh.off.length || Math.abs(fresh.promptOff) > 2) fails.push(`hero workflow: stale layout after opening Work ${JSON.stringify(fresh)}`);
+  await moving.close();
+}
+
+// Experience at 1440x900: the logo box starts level with the first job, stays in view, and shows the logo of
+// the job whose top has reached it, the last job's at the page end.
+{
+  const { page, check } = await open('/#experience');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForTimeout(400);
+  const rest = await page.evaluate(() => Math.abs(document.querySelector('.exp-frame').getBoundingClientRect().top - document.querySelector('.jobs .job').getBoundingClientRect().top));
+  if (rest > 2) fails.push(`experience: logo box starts ${rest}px off the first job`);
+  const jobs = await page.$$eval('.jobs .job', j => j.length);
+  await page.mouse.move(700, 450);
+  for (let i = 0; i < jobs; i++) {
+    const top = await page.$eval(`.jobs .job:nth-child(${i + 1})`, el => el.getBoundingClientRect().top);
+    await page.mouse.wheel(0, top - 110);
+    await page.waitForTimeout(900);
+    const r = await page.evaluate(i => {
+      const f = document.querySelector('.exp-frame').getBoundingClientRect();
+      const shot = document.querySelector('.exp-shot.is-on');
+      // The logo names the same company as the job being read.
+      const org = document.querySelectorAll('.jobs .job .job-org')[i].textContent;
+      const company = ['Astor', 'Citi', 'BE3', 'Rizal'].find(name => org.includes(name));
+      return { on: shot?.dataset.job, logo: shot?.alt, matches: !!company && shot?.alt.includes(company), inView: f.top >= 0 && f.bottom <= innerHeight };
+    }, i);
+    if (r.on !== String(i) || !r.matches || !r.inView) fails.push(`experience: job ${i} in view shows ${JSON.stringify(r)}`);
+  }
+  check('experience');
 }
 
 // 404 page is styled.
@@ -268,6 +626,35 @@ async function open(path) {
       if (seen.small.length) fails.push(`${label}: targets too small: ${seen.small.slice(0, 5).join(' | ')}`);
       if (seen.zooms) fails.push(`${label}: ${seen.zooms} fields make a phone zoom in`);
       if (seen.tiny) fails.push(`${label}: ${seen.tiny} texts under 12px`);
+      // The dashboard on every screen: a sidebar beside the view from 768px; below that, Menu slides the same
+      // panel in, a view link shows its view and closes it, and a tap on the dimmed page closes it too.
+      if (path === '/') {
+        const panel = () => page.$eval('#navPanel', el => { const r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), shown: el.checkVisibility({ visibilityProperty: true }) && r.right > 0 }; });
+        const sideBySide = await page.evaluate(() => innerWidth >= 768);
+        if (sideBySide) {
+          const p = await panel();
+          const mainLeft = await page.$eval('main', m => m.getBoundingClientRect().left);
+          if (!p.shown || mainLeft < p.right) fails.push(`${label}: sidebar ${JSON.stringify({ ...p, mainLeft })}`);
+        } else {
+          const closed = await panel();
+          await page.tap('#navToggle');
+          await page.waitForTimeout(400);
+          const opened = await panel();
+          const items = await page.$$eval('#navLinks > a', els => els.filter(el => el.checkVisibility()).length);
+          await page.tap('#navLinks > a[href="#skills"]');
+          await page.waitForTimeout(400);
+          const view = await page.$$eval('main > section', s => s.filter(x => !x.hidden).map(x => x.id).join());
+          const afterLink = await panel();
+          await page.tap('#navToggle');
+          await page.waitForTimeout(400);
+          await page.touchscreen.tap(page.viewportSize().width - 10, 400);
+          await page.waitForTimeout(400);
+          const afterTap = await panel();
+          if (closed.shown || !opened.shown || opened.left !== 0 || items !== 7 || view !== 'skills' || afterLink.shown || afterTap.shown) {
+            fails.push(`${label}: drawer ${JSON.stringify({ closed, opened, items, view, afterLink, afterTap })}`);
+          }
+        }
+      }
       await page.close();
     }
   }

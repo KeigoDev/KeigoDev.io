@@ -6,6 +6,8 @@ Brand logos belong to their owners and are shown only to name tools and certific
   r (r-lang), notion, sap, clickup, jira, slack, salesforce, claude, chatgpt (openai-icon), lovable (lovable-icon),
   n8n (n8n-icon), numpy, aws, ibm, google (google-icon), meta-wordmark.
   https://github.com/gilbarbara/logos — fetched through https://api.iconify.design and raw.githubusercontent.com
+- Gil Barbara, "SVG Logos" (CC0), for the contact links under my name: whatsapp (whatsapp-icon), github (github-icon), linkedin (linkedin-icon),
+  discord (discord-icon). Fetched through cdn.jsdelivr.net/gh/gilbarbara/logos
 - SVGL: excel (microsoft-excel), outlook (microsoft-outlook). https://svgl.app
 - Simple Icons (CC0): microstrategy, coloured #D9232E; semrush, coloured #FF642D (Semrush brand orange). https://simpleicons.org
 - Simple Icons (CC0), one-colour marks for the "Certified by" row, filled in the site's ink #161616:
@@ -37,4 +39,5 @@ Experience panel (vector versions; no official SVG is published for any of these
 
 Dark-background versions (certification band): aws-dark.svg (letters white, smile unchanged), meta-dark.svg
 (wordmark white, symbol unchanged), ibm-dark.svg (IBM 8-bar logo in IBM Blue 50, #4589FF).
+- meta.svg: the symbol from meta-wordmark.svg alone, letters dropped and the view cropped, for the certificate list.
 - google-wordmark.svg: Wikimedia Commons "File:Google_2015_logo.svg" (Google's official wordmark, official colours).

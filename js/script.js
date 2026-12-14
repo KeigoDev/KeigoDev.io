@@ -43,21 +43,10 @@ window.fitDisplayType = fitDisplayType;
 /* Navigation: phone menu, tone after the first screen, hidden while reading down */
 
 const header = $('.site-nav');
-const menu = $('#navLinks');
+const menu = $('#navPanel');
 const toggle = $('#navToggle');
 
-const workToggle = $('#workToggle');
-const workPanel = $('#workPanel');
-
-function setWork(open) {
-  workToggle.setAttribute('aria-expanded', String(open));
-  workPanel.classList.toggle('is-open', open);
-}
-
-workToggle.addEventListener('click', () => setWork(workToggle.getAttribute('aria-expanded') !== 'true'));
-
 function closeMenu() {
-  setWork(false);
   menu.classList.remove('open');
   toggle.setAttribute('aria-expanded', 'false');
   toggle.textContent = 'Menu';
@@ -74,10 +63,6 @@ $$('.nav-links a').forEach(link => link.addEventListener('click', closeMenu));
 
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
-    // Closing the Work panel hands focus back to its button.
-    if (workPanel.contains(document.activeElement)) {
-      workToggle.focus();
-    }
     closeMenu();
   }
 });
@@ -88,7 +73,8 @@ document.addEventListener('pointerdown', event => {
   }
 });
 
-desktop.addEventListener('change', closeMenu);
+// From 768px the panel is the sidebar, so a drawer left open would stay marked open.
+window.matchMedia('(min-width: 768px)').addEventListener('change', closeMenu);
 
 // Keyboard users always see the bar.
 header.addEventListener('focusin', () => header.classList.remove('nav-hidden'));
@@ -110,7 +96,6 @@ function onScroll() {
     const goingUp = y < lastY - 4;
     if (goingDown && y > heroEnd + 200) {
       header.classList.add('nav-hidden');
-      setWork(false);
     } else if (goingUp || y <= heroEnd) {
       header.classList.remove('nav-hidden');
     }
@@ -157,22 +142,30 @@ if ('IntersectionObserver' in window) {
 /* Experience: the panel shows the role being read */
 
 const expPanel = $('.exp-panel');
-if (expPanel && 'IntersectionObserver' in window) {
+if (expPanel) {
   const jobs = $$('.jobs .job');
-  const showJob = index => {
+  const frame = expPanel.querySelector('.exp-frame');
+  let queued = false;
+  // The job being read is the last one whose card has reached the logo box's top; at the page end, the last job,
+  // whose card can never scroll that high.
+  const showJob = () => {
+    queued = false;
+    if (!expPanel.checkVisibility()) return;
+    const line = frame.getBoundingClientRect().top + 40;
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const index = atEnd ? jobs.length - 1 : Math.max(0, jobs.findLastIndex(job => job.getBoundingClientRect().top <= line));
     expPanel.querySelectorAll('[data-job]').forEach(el => el.classList.toggle('is-on', el.dataset.job === String(index)));
   };
-  const jobObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        showJob(jobs.indexOf(entry.target));
-      }
-    });
-  }, { rootMargin: '-40% 0px -55% 0px' });
-  jobs.forEach(job => jobObserver.observe(job));
+  addEventListener('scroll', () => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(showJob);
+    }
+  }, { passive: true });
+  document.addEventListener('view:change', showJob);
 }
 
-/* Work: a deck of featured cards and a slider of smaller ones */
+/* Work: every project is a card in one slider; a card opens its full write-up in a pop-up */
 
 const slider = $('.slider');
 
@@ -277,19 +270,113 @@ sliderButtons.forEach(button => {
   });
 });
 
+// Filters: show the cards carrying any of the button's tags; an empty filter shows all.
+const cards = $$('.slider .project');
+const matches = (card, filter) => !filter || filter.split(' ').some(tag => card.dataset.tags.split(' ').includes(tag));
+$$('.filter-btn').forEach(button => {
+  button.querySelector('.filter-count').textContent = cards.filter(card => matches(card, button.dataset.filter)).length;
+  button.addEventListener('click', () => {
+    $$('.filter-btn').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    cards.forEach(card => { card.hidden = !matches(card, button.dataset.filter); });
+    slider.scrollTo({ left: 0, behavior: 'auto' });
+    updateSlider();
+  });
+});
+
 slider?.addEventListener('scroll', () => requestAnimationFrame(updateSlider), { passive: true });
 window.addEventListener('resize', updateSlider);
 updateSlider();
 
+/* Project pop-up: the card's own article moves into the dialog and back, so its video, photo viewer
+   and links keep working and #p-… addresses still name it. The card keeps its place in the slider. */
+
+// Each project's tools become a row of names, with the tool's logo where the site has one.
+const toolLogos = { SQL: 'sql', SQLite: 'sql', MySQL: 'sql', Python: 'python', Tableau: 'tableau', 'Power BI': 'powerbi', 'Power Query': 'powerbi', DAX: 'powerbi', Excel: 'excel', n8n: 'n8n', Claude: 'claude', NumPy: 'numpy' };
+$$('.project-tools').forEach(tools => {
+  tools.setAttribute('role', 'list');
+  tools.replaceChildren(...tools.textContent.split(',').map(name => {
+    const chip = document.createElement('span');
+    chip.className = 'tool-chip';
+    chip.setAttribute('role', 'listitem');
+    const logo = toolLogos[name.trim()];
+    if (logo) {
+      const img = document.createElement('img');
+      Object.assign(img, { src: `assets/logos/${logo}.svg`, alt: '', width: 16, height: 16, loading: 'lazy' });
+      chip.append(img);
+    }
+    chip.append(name.trim());
+    return chip;
+  }));
+});
+
+const projectDialog = $('#projectDialog');
+let shown = null; // the article in the pop-up, and the spot it holds in the slider
+
+function putBack() {
+  if (shown) {
+    shown.spot.replaceWith(shown.article);
+    shown = null;
+  }
+}
+
+function showProject(article) {
+  putBack();
+  const spot = document.createElement('div');
+  spot.className = 'project-spot';
+  article.replaceWith(spot);
+  projectDialog.querySelector('.project-body').append(article);
+  projectDialog.setAttribute('aria-label', article.querySelector('h3').textContent);
+  shown = { article, spot };
+  if (!projectDialog.open) {
+    projectDialog.showModal();
+  }
+  projectDialog.scrollTop = 0;
+}
+
+$$('.slider .project').forEach(article => {
+  const open = document.createElement('button');
+  open.type = 'button';
+  open.className = 'project-open';
+  open.setAttribute('aria-label', `Open ${article.querySelector('h3').textContent}`);
+  open.addEventListener('click', () => {
+    history.pushState(null, '', `#${article.id}`);
+    showProject(article);
+  });
+  article.append(open);
+});
+
+projectDialog.querySelector('.mail-close').addEventListener('click', () => projectDialog.close());
+projectDialog.addEventListener('click', event => {
+  if (event.target === projectDialog) {
+    projectDialog.close();
+  }
+});
+projectDialog.addEventListener('close', () => {
+  const article = shown?.article;
+  if (!article) {
+    return;
+  }
+  // Closed by hand: the address goes back to the work view, so Back does not reopen it.
+  if (location.hash === `#${article.id}`) {
+    history.replaceState(null, '', '#work');
+  }
+  // Back into the slider once the pop-up has faded, and focus returns to its card.
+  setTimeout(() => {
+    if (shown?.article === article) {
+      putBack();
+      article.querySelector('.project-open').focus({ preventScroll: true });
+    }
+  }, reducedMotion.matches ? 0 : 300);
+});
+
 desktop.addEventListener('change', fitDisplayType);
 
 /* The dashboard recording plays only while on screen, never with reduced motion,
-   and the visitor can pause it. */
+   with no controls. */
 
 $$('.has-video').forEach(figure => {
   const video = figure.querySelector('video');
-  const button = figure.querySelector('.video-toggle');
-  let paused = reducedMotion.matches;
+  const paused = reducedMotion.matches;
 
   const sync = visible => {
     if (visible && !paused) {
@@ -297,13 +384,7 @@ $$('.has-video').forEach(figure => {
     } else {
       video.pause();
     }
-    button.textContent = paused ? 'Play' : 'Pause';
   };
-
-  button.addEventListener('click', () => {
-    paused = !paused;
-    sync(true);
-  });
 
   // The still frame loads only as the video nears the screen, so it never slows the first screen.
   const loadPoster = () => {
@@ -378,23 +459,97 @@ if (siteTabs.length) {
   showSite(siteTabs[0].dataset.site);
 }
 
-/* Active section in the navigation */
+/* Dashboard: one view at a time instead of one long page. Each section belongs to the view
+   of its nav link; the three without a link sit under the one they follow. */
 
-if ('IntersectionObserver' in window) {
-  const navObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const id = entry.target.id === 'clients' ? 'work' : entry.target.id;
-        $$('.nav-links > a').forEach(link => {
-          link.classList.toggle('active', link.hash === `#${id}`);
-        });
-        workToggle.classList.toggle('active', id === 'work');
-      }
-    });
-  }, { rootMargin: '-35% 0px -60% 0px' });
+const sections = $$('main > section');
+const viewOf = section => ({ clients: 'work', credentials: 'about-me', contact: 'faq' })[section.id] || section.id;
+const viewFor = hash => {
+  const section = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)))?.closest('main > section');
+  return section ? viewOf(section) : null;
+};
+let view = null;
 
-  $$('main section[id]').forEach(section => navObserver.observe(section));
+function showView(next) {
+  if (next === view) {
+    return;
+  }
+  view = next;
+  sections.forEach(section => {
+    section.hidden = viewOf(section) !== next;
+  });
+  $$('.nav-links > a').forEach(link => {
+    const on = link.hash === `#${next}`;
+    link.classList.toggle('active', on);
+    on ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current');
+  });
+  // A canvas in a hidden view measured 0 wide and scaled to nothing, so it refits once its view shows.
+  fitFlows();
+  // Motion re-measures its triggers and moves its smooth scroll to the new top.
+  document.dispatchEvent(new Event('view:change'));
 }
+
+showView(viewFor(location.hash) || 'top');
+
+// A link to a project opens the work view and the project's pop-up, not a scroll to its card.
+const projectFor = hash => hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)))?.closest('.slider .project');
+const startProject = projectFor(location.hash);
+if (startProject) {
+  showProject(startProject);
+}
+
+// Runs before the link handlers below, so the target is on screen when they scroll to it.
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  const project = link && projectFor(link.hash);
+  if (project) {
+    event.preventDefault();
+    event.stopPropagation();
+    showView('work');
+    history.pushState(null, '', link.hash);
+    showProject(project);
+    return;
+  }
+  // A link inside a project's pop-up leaves the pop-up for its view.
+  if (link && shown) {
+    projectDialog.close();
+  }
+  const next = link && !link.classList.contains('mail-open') && viewFor(link.hash);
+  if (next && next !== view) {
+    showView(next);
+    window.scrollTo(0, 0);
+    history.pushState(null, '', link.hash);
+  }
+}, true);
+
+window.addEventListener('popstate', () => {
+  putBack();
+  if (projectDialog.open) {
+    projectDialog.close();
+  }
+  showView(viewFor(location.hash) || 'top');
+  const project = projectFor(location.hash);
+  if (project) {
+    showProject(project);
+    return;
+  }
+  const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  target ? target.scrollIntoView() : window.scrollTo(0, 0);
+});
+
+/* Tools strip on the overview: the Tools view's tiles, then the same again (hidden from screen readers)
+   so the loop has no seam. Hover pauses it; reduced motion stops it in CSS. */
+const strip = $('#toolStrip');
+const stripList = strip.querySelector('.tiles');
+$$('#toolGroups .tile').forEach(tile => stripList.append(tile.cloneNode(true)));
+stripList.querySelectorAll('img').forEach(img => { img.loading = 'eager'; });
+const stripCopy = stripList.cloneNode(true);
+stripCopy.removeAttribute('aria-label');
+stripCopy.setAttribute('aria-hidden', 'true');
+stripList.after(stripCopy);
+// shortcut: the pace comes from the tile count (about 130px a tile, so about 32px a second), not measured widths; measure if tiles change size a lot.
+strip.style.setProperty('--run', `${stripList.children.length * 4}s`);
+strip.hidden = false;
 
 /* Photo viewer */
 
@@ -404,6 +559,19 @@ lightbox.append(lightboxImage);
 
 $$('.photo-open').forEach(button => {
   button.addEventListener('click', () => {
+    // In a project pop-up a thumbnail swaps places with the main picture, so nothing opens on top.
+    const main = button.closest('#projectDialog .project-media')?.querySelector(':scope > img');
+    if (main) {
+      const thumb = button.querySelector('img');
+      for (const name of ['src', 'srcset', 'alt']) {
+        const value = main.getAttribute(name);
+        main.setAttribute(name, thumb.getAttribute(name));
+        thumb.setAttribute(name, value);
+      }
+      button.dataset.full = thumb.getAttribute('src');
+      button.setAttribute('aria-label', `Show ${thumb.alt.split(/[:,]/)[0].toLowerCase()}`);
+      return;
+    }
     lightboxImage.src = button.dataset.full;
     lightboxImage.alt = button.querySelector('img').alt;
     lightbox.showModal();
@@ -500,6 +668,36 @@ mailForm.addEventListener('submit', async event => {
   }
 });
 
+// WhatsApp and Discord open a pop-up with the number or username to copy (Discord has no link to a profile by
+// username); GitHub under the name is a plain link.
+$$('.app-open').forEach(button => button.addEventListener('click', () => {
+  const dialog = document.getElementById(button.dataset.dialog);
+  closeMenu(); // the open drawer makes the page beneath it, this pop-up included, unclickable
+  dialog.querySelector('.app-status').textContent = '';
+  dialog.showModal();
+  // Back to the button, or to Menu when the button sat in the drawer that just closed.
+  dialog.addEventListener('close', () => (button.checkVisibility({ visibilityProperty: true }) ? button : toggle).focus(), { once: true });
+}));
+
+$$('.app-dialog').forEach(dialog => {
+  dialog.querySelector('.mail-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) {
+      dialog.close();
+    }
+  });
+  const copy = dialog.querySelector('.app-copy');
+  copy.addEventListener('click', async () => {
+    const status = dialog.querySelector('.app-status');
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copy);
+      status.textContent = 'Copied.';
+    } catch {
+      status.textContent = `Copy this: ${copy.dataset.copy}`;
+    }
+  });
+});
+
 $('#copyEmail').addEventListener('click', async () => {
   const status = $('#copyStatus');
 
@@ -543,22 +741,22 @@ const FLOWS = {
       more: [
         {
           nodes: [
-            { id: 'review', glyph: 'check', label: 'I review the draft', x: 1140, y: 190 },
-            { id: 'approved', glyph: 'branch', label: 'Approved?', x: 1290, y: 190 },
-            { id: 'email', logo: 'outlook', label: 'Email the executives', x: 1440, y: 100 },
-            { id: 'redraft', logo: 'claude', label: 'Redraft with notes', x: 1440, y: 290 },
-            { id: 'log', logo: 'snowflake', label: 'Log the run', x: 1600, y: 190 }
+            { id: 'review', glyph: 'check', label: 'I review the draft', x: 1180, y: 190 },
+            { id: 'approved', glyph: 'branch', label: 'Approved?', x: 1330, y: 190 },
+            { id: 'email', logo: 'outlook', label: 'Email the executives', x: 1490, y: 100 },
+            { id: 'redraft', logo: 'claude', label: 'Redraft with notes', x: 1490, y: 290 },
+            { id: 'log', logo: 'snowflake', label: 'Log the run', x: 1660, y: 190 }
           ],
           wires: [['slack', 'review'], ['review', 'approved'], ['approved', 'email'], ['approved', 'redraft'], ['email', 'log'], ['log', 'end']],
-          end: { x: 1740, y: 190 }
+          end: { x: 1800, y: 190 }
         },
         {
           nodes: [
-            { id: 'rank', logo: 'python', label: 'Rank payments by risk', x: 1760, y: 190 },
-            { id: 'priority', glyph: 'branch', label: 'Priority?', x: 1910, y: 190 },
-            { id: 'pay', logo: 'sap', label: 'Queue for payment', x: 2060, y: 100 },
-            { id: 'flag', glyph: 'flag', label: 'Flag the supplier', x: 2060, y: 290 },
-            { id: 'risk', logo: 'tableau', label: 'Supplier risk view', x: 2220, y: 190 }
+            { id: 'rank', logo: 'python', label: 'Rank payments by risk', x: 1820, y: 190 },
+            { id: 'priority', glyph: 'branch', label: 'Priority?', x: 1990, y: 190 },
+            { id: 'pay', logo: 'sap', label: 'Queue for payment', x: 2140, y: 100 },
+            { id: 'flag', glyph: 'flag', label: 'Flag the supplier', x: 2140, y: 290 },
+            { id: 'risk', logo: 'tableau', label: 'Supplier risk view', x: 2300, y: 190 }
           ],
           wires: [['log', 'rank'], ['rank', 'priority'], ['priority', 'pay'], ['priority', 'flag'], ['pay', 'risk'], ['flag', 'risk']]
         }
@@ -582,8 +780,8 @@ const FLOWS = {
         {
           nodes: [
             { id: 'month', glyph: 'branch', label: 'End of the month?', x: 980, y: 200 },
-            { id: 'finance', logo: 'excel', label: 'Add the finance summary', x: 1130, y: 110 },
-            { id: 'team', logo: 'clickup', label: 'Share with the team', x: 1130, y: 290 }
+            { id: 'finance', logo: 'excel', label: 'Add the finance summary', x: 1150, y: 110 },
+            { id: 'team', logo: 'clickup', label: 'Share with the team', x: 1150, y: 290 }
           ],
           wires: [['email', 'month'], ['month', 'finance'], ['month', 'team']]
         }
@@ -606,9 +804,9 @@ const FLOWS = {
       more: [
         {
           nodes: [
-            { id: 'replied', glyph: 'branch', label: 'Replied?', x: 1040, y: 100 },
-            { id: 'call', glyph: 'phone', label: 'Book the next call', x: 1190, y: 44 },
-            { id: 'follow', glyph: 'clock', label: 'Follow up in 3 days', x: 1190, y: 190 }
+            { id: 'replied', glyph: 'branch', label: 'Replied?', x: 1060, y: 100 },
+            { id: 'call', glyph: 'phone', label: 'Book the next call', x: 1210, y: 44 },
+            { id: 'follow', glyph: 'clock', label: 'Follow up in 3 days', x: 1210, y: 190 }
           ],
           wires: [['email', 'replied'], ['replied', 'call'], ['replied', 'follow']]
         }
@@ -756,7 +954,7 @@ function addToFlow(view, nodes, wires) {
     added.push(el);
   });
   // How far right the workflow now reaches, for the camera.
-  view.dataset.extent = Math.max(flow.w, ...Object.values(byId).map(n => n.x + 120));
+  view.dataset.extent = Math.max(flow.w, ...Object.values(byId).map(n => n.x + (n.kind === 'end' ? 70 : 120)));
   return added;
 }
 
@@ -810,7 +1008,8 @@ function flowPan(view, x) {
   const k = parseFloat(getComputedStyle(view).getPropertyValue('--k')) || 1;
   const w = view.clientWidth;
   const extent = Number(view.dataset.extent) || view.flow.w;
-  return Math.min(0, Math.max(Math.min(0, w - extent * k), w / 2 - x * k));
+  const left = Math.max(0, (w - view.flow.w * k) / 2); // .flow-pan centres a stage narrower than the column
+  return Math.min(0, Math.max(Math.min(0, w - extent * k - left), w / 2 - x * k - left));
 }
 window.flowPan = flowPan;
 

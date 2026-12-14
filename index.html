@@ -13,12 +13,12 @@
 <meta property="og:type" content="profile">
 <meta property="og:url" content="https://matthewferrer.me/">
 <meta property="og:site_name" content="Matthew Ferrer">
-<meta property="og:image" content="https://matthewferrer.me/assets/brand/og-image.jpg?v=5">
+<meta property="og:image" content="https://matthewferrer.me/assets/brand/og-image.jpg?v=8">
 <meta property="og:image:alt" content="Matthew Ferrer, full-stack data analyst">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://matthewferrer.me/assets/brand/og-image.jpg?v=5">
+<meta name="twitter:image" content="https://matthewferrer.me/assets/brand/og-image.jpg?v=8">
 <link rel="icon" href="assets/brand/favicon.png?v=7" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=6">
 <link rel="preload" href="assets/fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -75,7 +75,7 @@
   }
 }
 </script>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=8">
 <script>
 document.documentElement.classList.add('js');
 // The motion layer loads once the first screen has painted, so it never holds that screen up.
@@ -105,7 +105,7 @@ document.documentElement.classList.add('js');
   addEventListener('load', () => setTimeout(loadMotion, 2500));
 })();
 </script>
-<script src="js/script.js" defer></script>
+<script src="js/script.js?v=8" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -113,65 +113,99 @@ document.documentElement.classList.add('js');
 <header class="site-nav">
   <div class="nav-inner">
     <a class="brand" href="#top" aria-label="Matthew Ferrer, back to top"><img class="brand-face" src="assets/brand/face.png?v=2" alt="" width="40" height="40"><span class="brand-name">Matthew Ferrer</span></a>
+    <div class="nav-panel" id="navPanel">
+    <div class="side-profile">
+      <img src="assets/web/matt-480w.jpg" alt="" width="480" height="720" loading="lazy">
+      <p class="side-name">Matthew Ferrer<svg class="verified" viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="Verified"><path fill="#0866ff" stroke="#0866ff" stroke-width="1.5" stroke-linejoin="round" d="M12.00 1.00 L13.83 2.78 L16.21 1.84 L17.22 4.18 L19.78 4.22 L19.82 6.78 L22.16 7.79 L21.22 10.17 L23.00 12.00 L21.22 13.83 L22.16 16.21 L19.82 17.22 L19.78 19.78 L17.22 19.82 L16.21 22.16 L13.83 21.22 L12.00 23.00 L10.17 21.22 L7.79 22.16 L6.78 19.82 L4.22 19.78 L4.18 17.22 L1.84 16.21 L2.78 13.83 L1.00 12.00 L2.78 10.17 L1.84 7.79 L4.18 6.78 L4.22 4.22 L6.78 4.18 L7.79 1.84 L10.17 2.78Z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m7.6 12.3 3 3 5.8-6.2"/></svg></p>
+      <ul class="side-links">
+        <li><button class="app-open" type="button" data-dialog="waDialog" aria-haspopup="dialog"><img src="assets/logos/whatsapp.svg" alt="" width="20" height="20"><span>WhatsApp</span></button></li>
+        <li><a href="https://github.com/KeigoDev" target="_blank" rel="noopener noreferrer"><img src="assets/logos/github.svg" alt="" width="20" height="20"><span>GitHub</span></a></li>
+        <li><a href="https://www.linkedin.com/in/matthew-ferrer-profile/" target="_blank" rel="noopener noreferrer"><img src="assets/logos/linkedin.svg" alt="" width="20" height="20"><span>LinkedIn</span></a></li>
+        <li><button class="app-open" type="button" data-dialog="discordDialog" aria-haspopup="dialog"><img src="assets/logos/discord.svg" alt="" width="20" height="16"><span>Discord</span></button></li>
+      </ul>
+    </div>
     <nav class="nav-links" id="navLinks" aria-label="Main navigation">
-      <a href="#about">How I work</a>
-      <div class="nav-work">
-        <button class="nav-work-toggle" id="workToggle" type="button" aria-expanded="false" aria-controls="workPanel">Work <span class="nav-caret" aria-hidden="true"></span></button>
-        <div class="work-panel" id="workPanel">
-          <ul class="work-tiles" aria-label="Featured projects">
-            <li><a class="work-tile" href="#p-aml"><img src="assets/logos/sql.svg" alt="" width="28" height="28" loading="lazy"><strong>AML monitoring in SQL</strong><span>Fraud caught: 0.2% before, 99.5% after</span></a></li>
-            <li><a class="work-tile" href="#p-food"><img src="assets/logos/powerbi.svg" alt="" width="28" height="28" loading="lazy"><strong>Food affordability, PH</strong><span>Rice inflation from −17% to +20% in a year</span></a></li>
-            <li><a class="work-tile" href="#p-agentflow"><img src="assets/logos/n8n.svg" alt="" width="28" height="28" loading="lazy"><strong>AP Reporting Agent Flow</strong><span>Request to Excel report across 7 departments</span></a></li>
-            <li><a class="work-tile" href="#p-airways"><img src="assets/logos/tableau.svg" alt="" width="28" height="28" loading="lazy"><strong>British Airways reviews</strong><span>7 service ratings, 5 filters, one view</span></a></li>
-            <li><a class="work-tile" href="#p-amazon"><img src="assets/logos/sql.svg" alt="" width="28" height="28" loading="lazy"><strong>Amazon product insights</strong><span>1,464 products cleaned in MySQL</span></a></li>
-            <li><a class="work-tile" href="#work"><span class="work-all" aria-hidden="true">→</span><strong>All 12 projects</strong><span>Every project with its tools and results</span></a></li>
-          </ul>
-        </div>
-      </div>
-      <a href="#experience">Experience</a>
-      <a href="#skills">Tools</a>
-      <a href="#faq">FAQ</a>
+      <a href="#top"><svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Overview</a>
+      <a href="#about-me"><svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>About</a>
+      <a href="#about"><svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/></svg>How I work</a>
+      <a href="#work"><svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg>Work</a>
+      <a href="#experience"><svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Experience</a>
+      <a href="#skills"><svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg>Tools</a>
+      <a href="#faq"><svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg>FAQ</a>
     </nav>
+    </div>
     <div class="nav-actions">
       <a class="btn btn-accent nav-cta mail-open" href="#contact">Message me</a>
-      <button id="navToggle" class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">Menu</button>
+      <button id="navToggle" class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navPanel">Menu</button>
     </div>
   </div>
 </header>
 
 <main id="main">
 
-<!-- First screen: the claim, who certified it, and the person -->
+<!-- First screen: the claim, the person and one tile per view -->
 <section class="hero" id="top" aria-labelledby="heroTitle">
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <h1 class="hero-title" id="heroTitle">I speak SQL and&nbsp;boardroom</h1>
-      <p class="hero-sub">I build the pipelines, dashboards and models teams make decisions with, across data engineering, BI and data science. Now AI Context Engineer and SEO Analyst at Astor Realty Enterprise, after APAC reporting and AI automation at Citi.</p>
-      <p class="hero-actions"><a class="btn btn-accent" href="#work">See my work <span aria-hidden="true">→</span></a><a class="btn btn-outline" href="https://www.linkedin.com/in/matthew-ferrer-profile/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a></p>
+      <!-- Tools strip: script.js copies the Tools view's tiles in, so the two lists never drift apart. -->
+      <div class="tool-strip" id="toolStrip" hidden>
+        <p class="tool-label">Tools I work with</p>
+        <div class="tool-run"><div class="tool-track"><ul class="tiles" aria-label="Tools I work with"></ul></div></div>      </div>
       <a class="hero-certs" href="#credentials"><span>Certified by</span><img src="assets/logos/aws-mono.svg" alt="AWS" width="47" height="28"><img src="assets/logos/ibm-mono.svg" alt="IBM" width="64" height="24"><img src="assets/logos/sap-mono.svg" alt="SAP" width="51" height="25"><img src="assets/logos/google-mono.svg" alt="Google" width="31" height="32"><img src="assets/logos/meta-mono.svg" alt="Meta" width="44" height="29"></a>
     </div>
     <figure class="hero-portrait">
       <img src="assets/web/matt.jpg" srcset="assets/web/matt-480w.jpg 480w, assets/web/matt.jpg 724w" sizes="(max-width: 959px) 60vw, 280px" alt="Matthew Ferrer in a dark suit" width="724" height="1086" fetchpriority="high">
-      <figcaption><strong>Matthew Ferrer</strong><span>Full-stack data analyst and AI context engineer</span><small class="status">Open to remote data, BI and AI roles</small></figcaption>
+      <figcaption><strong class="side-name">Matthew Ferrer<svg class="verified" viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="Verified"><path fill="#0866ff" stroke="#0866ff" stroke-width="1.5" stroke-linejoin="round" d="M12.00 1.00 L13.83 2.78 L16.21 1.84 L17.22 4.18 L19.78 4.22 L19.82 6.78 L22.16 7.79 L21.22 10.17 L23.00 12.00 L21.22 13.83 L22.16 16.21 L19.82 17.22 L19.78 19.78 L17.22 19.82 L16.21 22.16 L13.83 21.22 L12.00 23.00 L10.17 21.22 L7.79 22.16 L6.78 19.82 L4.22 19.78 L4.18 17.22 L1.84 16.21 L2.78 13.83 L1.00 12.00 L2.78 10.17 L1.84 7.79 L4.18 6.78 L4.22 4.22 L6.78 4.18 L7.79 1.84 L10.17 2.78Z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m7.6 12.3 3 3 5.8-6.2"/></svg></strong>
+      <ul class="side-links">
+        <li><button class="app-open" type="button" data-dialog="waDialog" aria-haspopup="dialog"><img src="assets/logos/whatsapp.svg" alt="" width="20" height="20"><span>WhatsApp</span></button></li>
+        <li><a href="https://github.com/KeigoDev" target="_blank" rel="noopener noreferrer"><img src="assets/logos/github.svg" alt="" width="20" height="20"><span>GitHub</span></a></li>
+        <li><a href="https://www.linkedin.com/in/matthew-ferrer-profile/" target="_blank" rel="noopener noreferrer"><img src="assets/logos/linkedin.svg" alt="" width="20" height="20"><span>LinkedIn</span></a></li>
+        <li><button class="app-open" type="button" data-dialog="discordDialog" aria-haspopup="dialog"><img src="assets/logos/discord.svg" alt="" width="20" height="16"><span>Discord</span></button></li>
+      </ul>
+      </figcaption>
     </figure>
   </div>
-  <!-- After n8n.io's hero: a request typed into a prompt becomes a workflow of the tools I use. Built by script.js, animated by motion.js. -->
-  <div class="wrap hero-flow">
-    <div class="flow-view" data-flow="hero" data-min="0.86" data-ui><div class="flow-pan"><div class="flow-stage"></div></div></div>
-    <p class="sr-only flow-live" aria-live="polite"></p>
-    <p class="flow-actions"><button class="expand" type="button" aria-expanded="false" aria-controls="heroFlowMore">What this workflow does <span class="expand-mark" aria-hidden="true"></span></button></p>
-    <div class="expand-body" id="heroFlowMore">
-      <div>
-        <ol class="flow-steps">
-          <li><strong>Every Monday, 7:00</strong>The run starts on its own; nobody rebuilds the report by hand.</li>
-          <li><strong>Ad-hoc request in ServiceNow</strong>Requests outside the weekly run come in through ServiceNow and are tracked in Jira until they are delivered.</li>
-          <li><strong>Pull the P2P ledger</strong>Invoices and supplier data come straight from the source system.</li>
-          <li><strong>Check the data</strong>An AI agent with SQL, Python and Snowflake flags duplicates, missing fields and outliers before anything goes out.</li>
-          <li><strong>Refresh the dashboard</strong>The APAC Tableau dashboard updates with the checked data.</li>
-          <li><strong>Send to the leads</strong>The report and its AI-drafted commentary go out on schedule. I review every draft first.</li>
-        </ol>
-        <p class="flow-note">Work like this cut manual reporting at Citi. <a href="#experience">See Citi in my experience <span aria-hidden="true">→</span></a></p>
-      </div>
+  <!-- Dashboard: one text tile per view; the pictures and logos wait inside the view it opens. -->
+  <div class="wrap bento">
+    <a class="peek peek-work" href="#work">
+      <div class="peek-head"><h2 class="peek-title">Twelve projects with the receipts</h2></div>
+      <p>Among them AML monitoring in SQL, where fraud caught went from 0.2% to 99.5%</p>
+    </a>
+    <a class="peek peek-exp" href="#experience">
+      <div class="peek-head"><h2 class="peek-title">Now at Astor Realty, before that Citi</h2></div>
+      <p>AI Context Engineer &amp; SEO Analyst, after APAC reporting and AI automation at Citi</p>
+    </a>
+    <a class="peek peek-method" href="#about">
+      <div class="peek-head"><h2 class="peek-title">The question first, then the query</h2></div>
+      <p>Start with the question, check the data, build the view people use, then make it repeat itself</p>
+    </a>
+    <a class="peek peek-tools" href="#skills">
+      <div class="peek-head"><h2 class="peek-title">26 tools I work with</h2></div>
+      <p>SQL, Snowflake, Tableau, Power BI, Python and the AI tools I automate with</p>
+    </a>
+    <a class="peek peek-certs" href="#credentials">
+      <div class="peek-head"><h2 class="peek-title">Certified by AWS, IBM, SAP, Google and Meta</h2></div>
+      <p>Five certificates and a BS in Information Technology</p>
+    </a>
+    <a class="peek peek-sites" href="#clients">
+      <div class="peek-head"><h2 class="peek-title">Four websites I run</h2></div>
+      <p>Real estate, a salon, picture cars and event spaces</p>
+    </a>
+    <!-- Services: a box of links, not one; each row opens the work or role behind it. -->
+    <div class="services">
+      <div class="peek-head"><h2 class="peek-title">Services</h2></div>
+      <p>What I can build and run for your team.</p>
+      <ul class="service-list">
+        <li><a href="#clients">Websites</a></li>
+        <li><a href="#p-agentflow">AI automation</a></li>
+        <li><a href="#contact">GHL (GoHighLevel) setup</a></li>
+        <li><a href="#p-aml">Dashboards and BI</a></li>
+        <li><a href="#p-amazon">Data cleaning in SQL</a></li>
+        <li><a href="#experience">Reporting automation</a></li>
+        <li><a href="#experience">CRM automation</a></li>
+        <li><a href="#clients">SEO and AI visibility</a></li>
+      </ul>
     </div>
   </div>
 </section>
@@ -180,9 +214,47 @@ document.documentElement.classList.add('js');
 <section class="work" id="work" aria-labelledby="workHeading">
   <div class="wrap">
     <h2 class="title" id="workHeading">Projects with the receipts</h2>
-    <p class="intro">Three featured projects, then nine more. Each card shows the work, the tools and how I built it.</p>
-    <div class="deck">
-        <article class="project card" id="p-aml" data-tags="sql python tableau">
+    <p class="intro">A workflow I run, then all twelve projects. Open a card for the full write-up, the pictures and the links.</p>
+
+    <!-- After n8n.io's hero: a request typed into a prompt becomes a workflow of the tools I use. Built by script.js, animated by motion.js. -->
+    <div class="hero-flow">
+      <div class="flow-view" data-flow="hero" data-min="0.86" data-ui><div class="flow-pan"><div class="flow-stage"></div></div></div>
+      <p class="sr-only flow-live" aria-live="polite"></p>
+      <p class="flow-actions"><button class="expand" type="button" aria-expanded="false" aria-controls="heroFlowMore">What this workflow does <span class="expand-mark" aria-hidden="true"></span></button></p>
+      <div class="expand-body" id="heroFlowMore">
+        <div>
+          <ol class="flow-steps">
+            <li><strong>Every Monday, 7:00</strong>The run starts on its own; nobody rebuilds the report by hand.</li>
+            <li><strong>Ad-hoc request in ServiceNow</strong>Requests outside the weekly run come in through ServiceNow and are tracked in Jira until they are delivered.</li>
+            <li><strong>Pull the P2P ledger</strong>Invoices and supplier data come straight from the source system.</li>
+            <li><strong>Check the data</strong>An AI agent with SQL, Python and Snowflake flags duplicates, missing fields and outliers before anything goes out.</li>
+            <li><strong>Refresh the dashboard</strong>The APAC Tableau dashboard updates with the checked data.</li>
+            <li><strong>Send to the leads</strong>The report and its AI-drafted commentary go out on schedule. I review every draft first.</li>
+          </ol>
+          <p class="flow-note">Work like this cut manual reporting at Citi. <a href="#experience">See Citi in my experience <span aria-hidden="true">→</span></a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Every project as a card; script.js opens a card's full write-up in a pop-up. -->
+    <div class="more-work" aria-labelledby="moreHeading">
+      <div class="more-head">
+        <h3 class="more-title" id="moreHeading">Projects</h3>
+        <div class="slider-controls">
+          <button class="slider-btn" type="button" data-dir="-1" aria-label="Previous projects"><span aria-hidden="true">←</span></button>
+          <button class="slider-btn" type="button" data-dir="1" aria-label="Next projects"><span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <!-- Filters by type; script.js counts each one from the cards' data-tags. A card can be in more than one. -->
+      <div class="work-filter" role="group" aria-label="Show projects by type">
+        <button class="filter-btn" type="button" data-filter="" aria-pressed="true">All <span class="filter-count"></span></button>
+        <button class="filter-btn" type="button" data-filter="tableau powerbi" aria-pressed="false">Dashboards <span class="filter-count"></span></button>
+        <button class="filter-btn" type="button" data-filter="python" aria-pressed="false">Python <span class="filter-count"></span></button>
+        <button class="filter-btn" type="button" data-filter="sql" aria-pressed="false">SQL <span class="filter-count"></span></button>
+        <button class="filter-btn" type="button" data-filter="ai app" aria-pressed="false">Apps and AI <span class="filter-count"></span></button>
+      </div>
+      <div class="slider" tabindex="0" role="region" aria-label="Projects">
+        <article class="project card mini" id="p-aml" data-tags="sql python tableau">
           <figure class="project-media">
             <img src="assets/work/aml-monitoring.jpg" srcset="assets/work/aml-monitoring-480w.jpg 480w, assets/work/aml-monitoring-800w.jpg 800w, assets/work/aml-monitoring.jpg 1600w" sizes="(max-width: 899px) 100vw, 56vw" alt="Tableau dashboard, AML Transaction Monitoring, with filters for simulation day, hour of day, transaction type and rule group: $12,056M fraud value, 8,197 fraud cases, old flag recall 0.2% against 99.5% for the risk score, fraud by day, hour and type, share of fraud caught by rule, a data cleaning summary and the top 100 alerts" width="1600" height="1000" loading="lazy">
             <figcaption class="media-note">Screenshot of the live Tableau Public dashboard; the workbook is in the repository.</figcaption>
@@ -210,7 +282,7 @@ document.documentElement.classList.add('js');
           </div>
         </article>
 
-        <article class="project card" id="p-food" data-tags="powerbi python">
+        <article class="project card mini" id="p-food" data-tags="powerbi python">
           <figure class="project-media">
             <img src="assets/work/food-affordability.jpg" srcset="assets/work/food-affordability-480w.jpg 480w, assets/work/food-affordability-800w.jpg 800w, assets/work/food-affordability.jpg 1440w" sizes="(max-width: 899px) 100vw, 56vw" alt="Interactive dashboard titled “The 2026 rice shock in the Philippines”: GDP growth down to 2.3%, ₱62.62 per US dollar, headline inflation at 7.2% against the 2–4% target, and a dollar forecast of ₱64.76 for December 2026" width="1440" height="1013" loading="lazy">
             <figcaption class="media-note">The web version of the Power BI report, with the same pages, measures and slicers.</figcaption>
@@ -238,7 +310,7 @@ document.documentElement.classList.add('js');
           </div>
         </article>
 
-        <article class="project card" id="p-agentflow" data-tags="ai automation excel sql">
+        <article class="project card mini" id="p-agentflow" data-tags="ai automation excel sql">
           <figure class="project-media">
             <img src="assets/work/ap-agent-flow.jpg" srcset="assets/work/ap-agent-flow-480w.jpg 480w, assets/work/ap-agent-flow-800w.jpg 800w, assets/work/ap-agent-flow.jpg 1600w" sizes="(max-width: 899px) 100vw, 56vw" alt="AP Reporting Agent Flow builder after a successful run: a request form with a 10/25/2021 to 12/01/2026 date range, a workflow canvas of AI agent nodes in department swimlanes from SQL extract to Excel builder and manager approval, and the Insights Agent response with open value, past-due share and suppliers at risk" width="1600" height="1000" loading="lazy">
             <figcaption class="media-note">Latest project. Click any node to see its agent response, input and output; the Excel report builds in the browser.</figcaption>
@@ -266,23 +338,11 @@ document.documentElement.classList.add('js');
           </div>
         </article>
 
-    </div>
-
-    <div class="more-work" aria-labelledby="moreHeading">
-      <div class="more-head">
-        <h3 class="more-title" id="moreHeading">Nine more projects</h3>
-        <div class="slider-controls">
-          <button class="slider-btn" type="button" data-dir="-1" aria-label="Previous projects"><span aria-hidden="true">←</span></button>
-          <button class="slider-btn" type="button" data-dir="1" aria-label="Next projects"><span aria-hidden="true">→</span></button>
-        </div>
-      </div>
-      <div class="slider" tabindex="0" role="region" aria-label="Nine more projects">
         <article class="project card mini" id="p-airways" data-tags="tableau">
           <figure class="project-media has-video">
             <video class="project-video" muted loop playsinline preload="none" data-poster="assets/work/ba-metrics-poster.jpg" width="960" height="582" aria-label="Screen recording of the British Airways dashboard: switching the metric between overall rating, cabin staff, entertainment, food and ground service redraws every chart">
               <source src="assets/work/ba-metrics.webm" type="video/webm">
             </video>
-            <button class="video-toggle" type="button">Pause</button>
             <figcaption class="media-note">Recorded from the live Tableau Public dashboard, sped up 2.5 times.</figcaption>
           </figure>
           <div class="card-body">
@@ -378,7 +438,7 @@ document.documentElement.classList.add('js');
           </div>
         </article>
 
-        <article class="project card mini" id="p-capstone" data-tags="sql">
+        <article class="project card mini" id="p-capstone" data-tags="sql app">
           <figure class="project-media">
             <img src="assets/work/be3-testing.jpg" srcset="assets/work/be3-testing-480w.jpg 480w, assets/work/be3-testing-800w.jpg 800w, assets/work/be3-testing.jpg 1440w" sizes="(max-width: 899px) 100vw, 56vw" alt="BE3 system dashboard: total sales, inventory purchases and receivables, a monthly sales chart, low-stock alerts and pending requests" width="1440" height="813" loading="lazy">
             <div class="project-thumbs">
@@ -474,7 +534,7 @@ document.documentElement.classList.add('js');
           </div>
         </article>
 
-        <article class="project card mini" id="p-converter" data-tags="python">
+        <article class="project card mini" id="p-converter" data-tags="python app">
           <figure class="project-media term-media">
             <svg class="cover-term" viewBox="0 0 320 200" role="img" aria-label="Terminal run of the converter: 1 PDF found, 14 pages parsed and converted, then a summary of 1 converted, 0 skipped and 0 failed in 0.44 seconds, a 100% success rate" focusable="false">
               <rect class="t-bg" width="320" height="200"/>
@@ -520,7 +580,7 @@ document.documentElement.classList.add('js');
 <!-- Websites I run -->
 <section class="clients" id="clients" aria-labelledby="clientsHeading">
   <div class="clients-plate">
-    <p class="browser-bar"><span class="browser-url" data-url-for="astor">astorrealtyenterprise.com</span><span class="browser-url" data-url-for="salon" hidden>salonprivé.com</span><span class="browser-url" data-url-for="marque" hidden>marquevaultclassics.com</span><span class="browser-url" data-url-for="daylight" hidden>daylightshow.com</span></p>
+    <p class="browser-bar"><span class="browser-url" data-url-for="astor">astorrealtyenterprise.com</span><span class="browser-url" data-url-for="salon" hidden>vipsalonsprive.com</span><span class="browser-url" data-url-for="marque" hidden>marquevaultclassics.com</span><span class="browser-url" data-url-for="daylight" hidden>daylightshow.com</span></p>
     <div class="browser-view" tabindex="0" role="region" aria-label="Full-page preview of the selected website. Scroll to browse it." data-lenis-prevent>
       <img class="site-shot is-on" data-site="astor" src="assets/work/site-astor-full.jpg" srcset="assets/work/site-astor-full.jpg 720w, assets/work/site-astor-full-1440w.jpg 1440w" sizes="(max-width: 959px) 100vw, 600px" alt="The full Astor Realty Enterprise homepage: Manhattan hero, featured sold properties, the broker profile, questions and answers, and contact" width="720" height="2260" loading="lazy">
       <img class="site-shot" data-site="salon" src="assets/work/site-salon-full.jpg" srcset="assets/work/site-salon-full.jpg 720w, assets/work/site-salon-full-1440w.jpg 1440w" sizes="(max-width: 959px) 100vw, 600px" alt="The Salon Privé &amp; Co. homepage: extension services, the studio, transformations and the booking steps" width="720" height="6000" loading="lazy">
@@ -546,7 +606,7 @@ document.documentElement.classList.add('js');
     <div class="site-panel" id="site-salon" role="tabpanel" aria-labelledby="tab-salon">
       <h3>Salon Privé &amp; Co.</h3>
       <p>Hair extensions, makeup and styling in New York City. I keep its pages, images and copy up to date and work on its search rankings.</p>
-      <p class="site-actions"><a class="cell cell-ink" href="https://xn--salonpriv-j4a.com/" target="_blank" rel="noopener noreferrer">Visit the site <span aria-hidden="true">↗</span></a><button class="cell cell-tone site-next" type="button">Show the next site <span aria-hidden="true">→</span></button></p>
+      <p class="site-actions"><a class="cell cell-ink" href="https://vipsalonsprive.com/" target="_blank" rel="noopener noreferrer">Visit the site <span aria-hidden="true">↗</span></a><button class="cell cell-tone site-next" type="button">Show the next site <span aria-hidden="true">→</span></button></p>
     </div>
     <div class="site-panel" id="site-marque" role="tabpanel" aria-labelledby="tab-marque">
       <h3>Marque Vault Classics</h3>
@@ -558,6 +618,76 @@ document.documentElement.classList.add('js');
       <p>A production studio and event venue in Hudson Yards and Flatiron, New York City. I built the site and keep its content, technical SEO and AI visibility up to date.</p>
       <p class="site-actions"><a class="cell cell-ink" href="https://www.daylightshow.com/" target="_blank" rel="noopener noreferrer">Visit the site <span aria-hidden="true">↗</span></a><button class="cell cell-tone site-next" type="button">Show the next site <span aria-hidden="true">→</span></button></p>
     </div>
+  </div>
+</section>
+
+<!-- About me: the summary, moved out of the first screen -->
+<section class="bio" id="about-me" aria-labelledby="bioHeading">
+  <div class="wrap bio-grid">
+    <img class="bio-photo" src="assets/web/matt.jpg" srcset="assets/web/matt-480w.jpg 480w, assets/web/matt.jpg 724w" sizes="(max-width: 959px) 60vw, 360px" alt="Matthew Ferrer in a dark suit" width="724" height="1086" loading="lazy">
+    <div>
+      <h2 class="title" id="bioHeading">About me</h2>
+      <p class="bio-role">Full-stack data analyst and AI context engineer</p>
+      <p class="intro">I build the pipelines, dashboards and models teams make decisions with, across data engineering, BI and data science. Now AI Context Engineer and SEO Analyst at Astor Realty Enterprise, where I also build client websites and systems in Lovable, coding with AI, after APAC reporting and AI automation at Citi.</p>
+    </div>
+  </div>
+  <!-- How I got here: every date and fact is from Credentials and Experience below. -->
+  <div class="wrap journey">
+    <h3 class="journey-title">How I got here</h3>
+    <ol class="journey-steps">
+      <li class="journey-step">
+        <p class="journey-date"><time datetime="2021">2021</time></p>
+        <div>
+          <h4>Information Technology at STI College</h4>
+          <p>I started a BS in Information Technology at STI College Ortigas-Cainta.</p>
+        </div>
+      </li>
+      <li class="journey-step">
+        <p class="journey-date"><time datetime="2024">2024</time></p>
+        <div>
+          <h4>A capstone for a real client</h4>
+          <p>My capstone was a project monitoring and inventory system for BE3 Power Solutions. I coordinated the build as their technical project coordinator, from the first requirements interviews to user acceptance.</p>
+          <a class="card-link" href="#p-capstone">See the BE3 project <span aria-hidden="true">→</span></a>
+        </div>
+      </li>
+      <li class="journey-step">
+        <p class="journey-date"><time datetime="2025">2025</time></p>
+        <div>
+          <h4>Graduated, then certified in data</h4>
+          <p>I graduated in 2025. Between July and September I finished the Meta Data Analyst, Google Business Intelligence and SAP Business Analyst certificates.</p>
+        </div>
+      </li>
+      <li class="journey-step">
+        <p class="journey-date"><time datetime="2025-10">Oct 2025</time></p>
+        <div>
+          <h4>Analytics at Citi</h4>
+          <p>I joined Citi in BGC as a Business Planning &amp; Analytics Officer, on APAC reporting for Balance of Trade and Procure-to-Pay. It is where I built my first agentic AI automations: report refreshes, data-quality checks and draft executive commentary.</p>
+          <a class="card-link" href="#experience">See the Citi role <span aria-hidden="true">→</span></a>
+        </div>
+      </li>
+      <li class="journey-step">
+        <p class="journey-date"><time datetime="2026-05">May 2026</time></p>
+        <div>
+          <h4>Data science and the cloud</h4>
+          <p>I added IBM’s Data Science certificate in May and AWS Cloud Practitioner in July, through Citi.</p>
+        </div>
+      </li>
+      <li class="journey-step">
+        <p class="journey-date"><time datetime="2026-09">Sep 2026</time></p>
+        <div>
+          <h4>AI context engineering at Astor Realty</h4>
+          <p>I went freelance as AI Context Engineer &amp; SEO Analyst at Astor Realty Enterprise in New York, working remotely. I build websites and systems for its clients in Lovable, coding with AI, engineer the context its AI tools work from and run its SEO.</p>
+          <a class="card-link" href="#experience">See the Astor role <span aria-hidden="true">→</span></a>
+        </div>
+      </li>
+      <li class="journey-step">
+        <p class="journey-date">Now</p>
+        <div>
+          <h4>Analyst and AI context engineer</h4>
+          <p>Today I work across data engineering, BI and data science, build websites and systems with AI coding tools, and set up the context and automations AI tools run on.</p>
+        </div>
+      </li>
+    </ol>
   </div>
 </section>
 
@@ -600,8 +730,9 @@ document.documentElement.classList.add('js');
           <div class="job-main">
             <h3 class="job-role">AI Context Engineer &amp; SEO Analyst</h3>
             <p class="job-org">Astor Realty Enterprise LLC, freelance, New York (remote)</p>
-            <p class="job-summary">I engineer the context the company’s AI tools work from and run its SEO and AI visibility, working directly with the CEO. I also lead a remote team across system design and automation, analytics, CRM, web development, lead generation and reporting.</p>
+            <p class="job-summary">I build websites and working systems for the company and its clients, coding with AI: Lovable for the build, Claude Code for the custom work. I engineer the context the company’s AI tools work from and run its SEO and AI visibility, working directly with the CEO. I also lead a remote team across system design and automation, analytics, CRM, web development, lead generation and reporting.</p>
             <ul class="job-wins">
+              <li>Built and updated client websites and internal systems in Lovable, using AI to write, test and fix the code.</li>
               <li>Reached 100% AI visibility on tracked prompts and researched 300+ and 480+ keywords for two of the company’s sites.</li>
               <li>Built AI workflows for lead research and outreach, CRM automation and CEO reporting, and trained the team to use them.</li>
               <li>Set up Close CRM and its dialer for the team, including users, subscriptions and billing.</li>
@@ -609,6 +740,7 @@ document.documentElement.classList.add('js');
             <details class="job-more">
               <summary>What I do</summary>
               <ul>
+                <li><strong>Websites and systems, built with AI.</strong> Build client websites and the systems behind them in Lovable, from page layout and copy to forms, logins and data. Use AI coding tools to write, review and fix the code.</li>
                 <li><strong>Context engineering.</strong> Build the context the team’s AI tools work from: company and client briefs, brand voice, prompt libraries and reference data, so answers stay accurate and on-brand.</li>
                 <li><strong>SEO and AI visibility.</strong> Monitor website KPIs in SE Ranking, run site audits and analyse competitors’ keywords. Researched 300+ keywords for one site and 480+ for another, favouring lower difficulty and higher search volume. Track AI prompts (now at 100% AI visibility) and recommend paid ads, referrals, reviews and before-and-after content.</li>
                 <li><strong>System design.</strong> Design how the website, SE Ranking, Close CRM, ClickUp and AI tools fit together: the data flows, roles and handoffs between them.</li>
@@ -760,25 +892,30 @@ document.documentElement.classList.add('js');
 <section class="credentials" id="credentials" aria-labelledby="certHeading">
   <div class="wrap cred-grid">
     <div>
-      <h2 class="title" id="certHeading">Certified, and verifiable</h2>
+      <h2 class="title" id="certHeading">Certificates and education</h2>
       <ul class="certs">
         <li class="cert">
+          <span class="cert-logo"><img src="assets/logos/aws.svg" alt="" width="40" height="24" loading="lazy"></span>
           <span class="cert-name">AWS Certified Cloud Practitioner</span>
           <span class="cert-date">July 2026, via Citi</span>
         </li>
         <li class="cert">
+          <span class="cert-logo"><img src="assets/logos/ibm.svg" alt="" width="40" height="16" loading="lazy"></span>
           <span class="cert-name">IBM Data Science Professional Certificate</span>
           <span class="cert-date">May 2026 <a href="https://coursera.org/verify/professional-cert/P2NXGPOOWPXV" target="_blank" rel="noopener">Verify <span aria-hidden="true">↗</span><span class="sr-only"> the IBM certificate</span></a></span>
         </li>
         <li class="cert">
+          <span class="cert-logo"><img src="assets/logos/sap.svg" alt="" width="40" height="20" loading="lazy"></span>
           <span class="cert-name">SAP Business Analyst Professional Certificate</span>
           <span class="cert-date">September 2025 <a href="https://coursera.org/verify/professional-cert/QGIKVBSMV78C" target="_blank" rel="noopener">Verify <span aria-hidden="true">↗</span><span class="sr-only"> the SAP certificate</span></a></span>
         </li>
         <li class="cert">
+          <span class="cert-logo"><img src="assets/logos/google.svg" alt="" width="24" height="24" loading="lazy"></span>
           <span class="cert-name">Google Business Intelligence Professional Certificate</span>
           <span class="cert-date">August 2025 <a href="https://coursera.org/verify/professional-cert/VRGFI7D1HC40" target="_blank" rel="noopener">Verify <span aria-hidden="true">↗</span><span class="sr-only"> the Google certificate</span></a></span>
         </li>
         <li class="cert">
+          <span class="cert-logo"><img src="assets/logos/meta.svg" alt="" width="36" height="24" loading="lazy"></span>
           <span class="cert-name">Meta Data Analyst Professional Certificate</span>
           <span class="cert-date">July 2025 <a href="https://coursera.org/verify/professional-cert/69L1G8SYQ88P" target="_blank" rel="noopener">Verify <span aria-hidden="true">↗</span><span class="sr-only"> the Meta certificate</span></a></span>
         </li>
@@ -801,12 +938,20 @@ document.documentElement.classList.add('js');
 <section class="faq" id="faq" aria-labelledby="faqHeading">
   <div class="wrap faq-grid">
     <div>
-      <h2 class="title" id="faqHeading">Questions recruiters ask</h2>
+      <h2 class="title" id="faqHeading">Questions recruiters and clients ask</h2>
     </div>
       <div class="faq-list">
         <details>
           <summary>What roles are you looking for?</summary>
           <p>Remote data analyst, BI analyst, analytics engineering and AI operations roles, where I can work across the pipeline, the dashboard and the model.</p>
+        </details>
+        <details>
+          <summary>What services do you offer?</summary>
+          <p>Websites, AI automation, GoHighLevel (GHL) setup, dashboards and BI, data cleaning in SQL, reporting and CRM automation, and SEO with AI visibility. Each one links to its work from the Services box on the <a href="#top">Overview</a>.</p>
+        </details>
+        <details>
+          <summary>Do you take freelance or contract work?</summary>
+          <p>Yes. My current role at Astor Realty Enterprise in New York is freelance and remote. For a project, send me the scope in a message.</p>
         </details>
         <details>
           <summary>Can you work remotely?</summary>
@@ -818,11 +963,23 @@ document.documentElement.classList.add('js');
         </details>
         <details>
           <summary>Can I see your work in detail?</summary>
-          <p>Yes. Every project except the BE3 capstone links to a live dashboard, a GitHub repository or a downloadable Power BI file. The capstone shows its screens.</p>
+          <p>Yes. In <a href="#work">Work</a>, click any project card to open its write-up and pictures. Every project except the BE3 capstone links to a live dashboard, a GitHub repository or a downloadable Power BI file. The capstone shows its screens.</p>
+        </details>
+        <details>
+          <summary>What did you study?</summary>
+          <p>A BS in Information Technology at STI College Ortigas-Cainta, 2021 to 2025. My capstone was the BE3 project monitoring and inventory system, which you can open in <a href="#p-capstone">Work</a>.</p>
+        </details>
+        <details>
+          <summary>Can I verify your certificates?</summary>
+          <p>Four of the five have a Verify link under <a href="#credentials">Certificates and education</a> in About: IBM, SAP, Google and Meta. The AWS certificate came through Citi and has no public link.</p>
+        </details>
+        <details>
+          <summary>What is the fastest way to reach you?</summary>
+          <p>Email. The Message me button sends one straight to my inbox. You can also use the WhatsApp, LinkedIn and Discord buttons under my name, or see my code on GitHub.</p>
         </details>
         <details>
           <summary>How quickly do you reply?</summary>
-          <p>Usually within a day. Email is the fastest way to reach me.</p>
+          <p>Usually within a day.</p>
         </details>
       </div>
   </div>
@@ -849,38 +1006,6 @@ document.documentElement.classList.add('js');
 </section>
 
 </main>
-
-<footer class="site-footer">
-  <div class="wrap foot-grid">
-    <div class="foot-brand">
-      <a class="brand" href="#top" aria-label="Matthew Ferrer, back to top"><span class="brand-name">Matthew Ferrer</span></a>
-      <p>Full-stack data analyst and AI context engineer: data engineering, BI and data science.</p>
-      <p class="foot-built">Built with <strong>HTML</strong>, <strong>CSS</strong> and <strong>JavaScript</strong>.</p>
-    </div>
-    <nav class="foot-col" aria-label="Featured work">
-      <p class="label">Featured work</p>
-      <a href="#p-aml">AML transaction monitoring</a>
-      <a href="#p-food">Food affordability PH</a>
-      <a href="#p-agentflow">AP Reporting Agent Flow</a>
-    </nav>
-    <nav class="foot-col" aria-label="Websites I run">
-      <p class="label">Websites I run</p>
-      <a href="https://astorrealtyenterprise.com/" target="_blank" rel="noopener noreferrer">Astor Realty <span aria-hidden="true">↗</span></a>
-      <a href="https://xn--salonpriv-j4a.com/" target="_blank" rel="noopener noreferrer">Salon Privé <span aria-hidden="true">↗</span></a>
-      <a href="https://marquevaultclassics.com/" target="_blank" rel="noopener noreferrer">Marque Vault <span aria-hidden="true">↗</span></a>
-    </nav>
-    <nav class="foot-col" aria-label="Footer">
-      <p class="label">Navigation</p>
-      <a href="#about">How I work</a>
-      <a href="#work">Work</a>
-      <a href="#clients">Websites</a>
-      <a href="#experience">Experience</a>
-      <a href="#skills">Tools</a>
-      <a href="#faq">FAQ</a>
-    </nav>
-  </div>
-  <div class="wrap foot-legal"><p>© 2026 Matthew Ferrer</p><a href="#top">Back to top <span aria-hidden="true">↑</span></a></div>
-</footer>
 
 <dialog class="lightbox" aria-label="Photo viewer">
   <button class="lightbox-close" type="button" aria-label="Close photo viewer">Close</button>
@@ -920,6 +1045,31 @@ document.documentElement.classList.add('js');
     <p>Thanks. It’s in my inbox, and I’ll reply within a day.</p>
     <button class="btn btn-outline" type="button" id="mailDoneClose">Close</button>
   </div>
+</dialog>
+<!-- WhatsApp and Discord pop-ups, in each app's own colours -->
+<dialog class="mail-dialog app-dialog app-whatsapp" id="waDialog" aria-labelledby="waTitle">
+  <button class="mail-close" type="button" aria-label="Close WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="app-band"><img src="assets/logos/whatsapp.svg" alt="" width="48" height="48"><h2 class="app-title" id="waTitle">WhatsApp</h2></div>
+  <div class="app-body">
+    <p class="app-value">+63 945 237 4753</p>
+    <p class="app-actions"><a class="btn app-primary" href="https://wa.me/639452374753" target="_blank" rel="noopener noreferrer">Open the chat <span aria-hidden="true">↗</span></a><button class="btn btn-outline app-copy" type="button" data-copy="+639452374753">Copy number</button></p>
+    <p class="app-status" aria-live="polite"></p>
+  </div>
+</dialog>
+<dialog class="mail-dialog app-dialog app-discord" id="discordDialog" aria-labelledby="discordTitle">
+  <button class="mail-close" type="button" aria-label="Close Discord"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="app-band"><img src="assets/logos/discord.svg" alt="" width="48" height="37"><h2 class="app-title" id="discordTitle">Discord</h2></div>
+  <div class="app-body">
+    <p class="app-value">keigo.kei</p>
+    <p class="app-actions"><button class="btn app-primary app-copy" type="button" data-copy="keigo.kei">Copy username</button><a class="btn btn-outline" href="https://discord.com/app" target="_blank" rel="noopener noreferrer">Open Discord <span aria-hidden="true">↗</span></a></p>
+    <p class="app-status" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<!-- A project's full write-up: script.js moves the clicked card's article in here and back on close. -->
+<dialog class="mail-dialog project-dialog" id="projectDialog" aria-label="Project" data-lenis-prevent>
+  <button class="mail-close" type="button" aria-label="Close project"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="project-body"></div>
 </dialog>
 </body>
 </html>

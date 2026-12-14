@@ -61,11 +61,17 @@ order = re.findall(r'<section class="(\w+)"', home)
 if order[:2] != ['hero', 'work']:
     fails.append(f'index.html: the work no longer follows the hero ({order})')
 css = open('css/style.css', encoding='utf-8').read()
-for what, pat in {'frosted glass': r'backdrop-filter', 'the green run': r'#3ecf8e',
+for what, pat in {'the green run': r'#3ecf8e',
                   'a one-off corner radius': r'border-radius: (?!999px|50%|2px|32px|var\(|calc\()', 'negative kerning': r'letter-spacing: -',
-                  'a gradient': r'gradient\(', 'a divider line': r'border-(top|bottom): 1px', 'an untinted gray': r'#(?!ffffff)([0-9a-f]{2})\1\1\b'}.items():
-    if re.search(pat, css):
+                  # The divider-line ban is lifted: the user asked for the reference dashboard's boxes, with a hairline under the profile.
+                  # A mask-image fade is allowed: the hero workflow fades the edge where the camera cuts a step off (no colour).
+                  'a gradient': r'^(?!\s*mask-image:).*gradient\(', 'an untinted gray': r'#(?!ffffff)([0-9a-f]{2})\1\1\b'}.items():
+    if re.search(pat, css, flags=re.M):
         fails.append(f'css/style.css: {what} is back')
+# Frosted glass only on the contact form: the user asked for liquid glass there on 2026-12-14.
+for selector in re.findall(r'([^{}]+)\{[^{}]*backdrop-filter', re.sub(r'/\*.*?\*/', '', css, flags=re.S)):
+    if '#mailDialog' not in selector:
+        fails.append(f'css/style.css: frosted glass is back outside the contact form ({selector.strip()})')
 # Motion and touch, after Apple's guidance: hover styles only for a pointer that hovers, no slow or bouncing interface motion.
 plain = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
 stack = []

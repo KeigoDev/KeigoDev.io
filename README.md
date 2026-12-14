@@ -12,7 +12,7 @@ Citi experience: October 2025–October 2026.
     robots.txt            search engine files; they stay at the top level
     sitemap.xml
     css/style.css         design tokens, responsive layout and states
-    js/script.js          navigation, project slider, website tabs, employer logos, photo viewer, contact
+    js/script.js          dashboard views and navigation, project cards and pop-ups, website tabs, employer logos, photo viewer, contact
     js/motion.js          the hero and How I work workflows, website tour and tab changes
     js/vendor/            GSAP, ScrollTrigger and Lenis
     projects/             one folder per interactive project, each with its own address
