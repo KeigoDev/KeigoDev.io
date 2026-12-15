@@ -98,11 +98,12 @@ async function open(path) {
   if (Math.min(...method) < 0.35) fails.push('home: How I work hides part of its workflow');
   const run = await page.$eval('.flow-view[data-flow="method"]', v => getComputedStyle(v).getPropertyValue('--pink').trim());
   if (run !== '#ff91ac') fails.push(`home: How I work runs in ${run}`);
-  // All 26 tools are listed in the Tools view without opening anything.
+  // All 27 tools, GoHighLevel included, are listed in the Tools view without opening anything.
   await page.$eval('a[href="#skills"]', a => a.click());
   const tools = await page.$$eval('#toolGroups .tile', t => t.filter(x => x.checkVisibility()).length);
   await page.$eval('a[href="#top"]', a => a.click());
-  if (tools !== 26) fails.push(`home: ${tools} of 26 tools on show`);
+  const ghl = await page.$eval('#toolGroups', g => [...g.querySelectorAll('.tile')].some(t => t.textContent.includes('GoHighLevel') && t.querySelector('img[src$="ghl.svg"]')));
+  if (tools !== 27 || !ghl) fails.push(`home: ${tools} of 27 tools on show, GoHighLevel ${ghl ? 'shown' : 'missing'}`);
   // Work: the workflow canvas sits above the projects, all twelve as same-sized cards in one scrolling row,
   // and no drop-down is left in the menu.
   await page.$eval('a[href="#work"]', a => a.click());
