@@ -274,12 +274,29 @@ function updateSlider() {
   });
 }
 
+const cardStep = () => (slider.querySelector('.project:not([hidden])')?.getBoundingClientRect().width || slider.clientWidth) + 20;
+
 sliderButtons.forEach(button => {
   button.addEventListener('click', () => {
-    const step = slider.querySelector('.project:not([hidden])')?.getBoundingClientRect().width || slider.clientWidth;
-    slider.scrollBy({ left: Number(button.dataset.dir) * (step + 20), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    slider.scrollBy({ left: Number(button.dataset.dir) * cardStep(), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
   });
 });
+
+/* Carousel: under "All" the cards move on by themselves, one every 4 s, back to the first after the last,
+   with no scrollbar. They rest while the pointer or focus is on them, while a pop-up is open and under
+   reduced motion. A single filter turns it back into a row you scroll. */
+let showingAll = true;
+const setCarousel = () => slider?.classList.toggle('is-carousel', showingAll && !reducedMotion.matches);
+reducedMotion.addEventListener('change', setCarousel);
+setCarousel();
+setInterval(() => {
+  if (!slider?.classList.contains('is-carousel') || document.hidden || !slider.checkVisibility()
+    || slider.matches(':hover, :focus-within') || document.querySelector('dialog[open]')) {
+    return;
+  }
+  const atEnd = slider.scrollLeft >= slider.scrollWidth - slider.clientWidth - 2;
+  slider.scrollTo({ left: atEnd ? 0 : slider.scrollLeft + cardStep(), behavior: 'smooth' });
+}, 4000);
 
 // Filters: show the cards carrying any of the button's tags; an empty filter shows all.
 const cards = $$('.slider .project');
@@ -289,7 +306,9 @@ $$('.filter-btn').forEach(button => {
   button.addEventListener('click', () => {
     $$('.filter-btn').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
     cards.forEach(card => { card.hidden = !matches(card, button.dataset.filter); });
-    slider.scrollTo({ left: 0, behavior: 'auto' });
+    showingAll = !button.dataset.filter;
+    setCarousel();
+    slider.scrollTo({ left: 0, behavior: 'instant' });
     updateSlider();
   });
 });

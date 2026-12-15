@@ -2108,6 +2108,12 @@ a.peek:active {
   display: none;
 }
 
+/* Under "All" the cards move on by themselves (script.js), so there is no scrollbar to drag. */
+.slider.is-carousel {
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
 .slider {
   display: grid;
   grid-auto-flow: column;

@@ -133,6 +133,18 @@ async function open(path) {
   if (filters.length < 4 || filters.some(([, shown, count, right, pressed]) => !shown || shown !== count || !right || pressed !== 'true') || filters[0][1] !== 12 || afterAll !== 12) {
     fails.push(`home: project filters ${JSON.stringify({ filters, afterAll })}`);
   }
+  // Under All the cards are a moving carousel with no scrollbar; a single filter makes them a row you scroll.
+  await page.mouse.move(0, 0);
+  const carouselOf = () => page.$eval('.slider', s => [s.classList.contains('is-carousel'), getComputedStyle(s).overflowX, Math.round(s.scrollLeft)]);
+  const [onAll, hiddenAll, left0] = await carouselOf();
+  await page.waitForTimeout(4600);
+  const [, , left1] = await carouselOf();
+  await page.click('.filter-btn[data-filter="python"]');
+  const [onPython, overflowPython] = await carouselOf();
+  await page.click('.filter-btn[data-filter=""]');
+  if (!onAll || hiddenAll !== 'hidden' || left1 === left0 || onPython || overflowPython !== 'auto') {
+    fails.push(`home: project carousel ${JSON.stringify({ onAll, hiddenAll, left0, left1, onPython, overflowPython })}`);
+  }
   await page.$eval('a[href="#top"]', a => a.click());
   // The contact sheet is liquid glass: it blurs the page behind through a translucent white, and turns solid
   // for someone who asked their system for more contrast.
