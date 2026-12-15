@@ -2530,6 +2530,11 @@ a.peek:active {
   align-items: start;
 }
 
+/* Each job card's own logo is for one-column screens only (see the 959px rule); the side box shows it here. */
+.job-logo {
+  display: none;
+}
+
 .exp-panel {
   position: sticky;
   top: 104px;
@@ -3499,6 +3504,14 @@ html.lenis,
 
   .exp-panel {
     display: none;
+  }
+
+  /* No logo box beside the jobs here, so each job card carries its company's logo. */
+  .job-logo {
+    display: block;
+    width: auto;
+    height: 40px;
+    margin-bottom: 12px;
   }
 
   .mini {

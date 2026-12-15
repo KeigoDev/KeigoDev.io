@@ -519,6 +519,33 @@ async function open(path) {
     }, i);
     if (r.on !== String(i) || !r.matches || !r.inView) fails.push(`experience: job ${i} in view shows ${JSON.stringify(r)}`);
   }
+  // A tall screen can't scroll the last jobs up to the box, but scrolling to the end still shows every logo in turn
+  // (BE3 used to be skipped at 1920x1080).
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
+  const seen = [];
+  const end = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  for (let y = 0; y <= end + 40; y += 40) {
+    const on = await page.evaluate(y => { window.scrollTo(0, y); return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(document.querySelector('.exp-shot.is-on')?.dataset.job)))); }, y);
+    if (seen.at(-1) !== on) seen.push(on);
+  }
+  if (seen.join() !== [...Array(jobs).keys()].join()) fails.push(`experience: scrolling a 1920x1080 screen shows logos ${seen.join(' > ')}`);
+  // On a phone there is no side box: each job card shows its own company's logo as it scrolls by.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+  const phoneLogos = [];
+  for (const job of await page.$$('.jobs .job')) {
+    await job.scrollIntoViewIfNeeded();
+    phoneLogos.push(await job.$eval('.job-logo', img => new Promise(r => {
+      const done = () => r(img.checkVisibility() && img.naturalWidth > 0 && img.getBoundingClientRect().height === 40);
+      img.complete ? done() : img.addEventListener('load', done, { once: true });
+    })));
+  }
+  if (phoneLogos.length !== jobs || phoneLogos.includes(false)) fails.push(`experience: phone job logos ${JSON.stringify(phoneLogos)}`);
+  if (await page.$eval('.exp-panel', p => p.checkVisibility())) fails.push('experience: the side logo box shows on a phone');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  if (await page.$eval('.job-logo', l => l.checkVisibility())) fails.push('experience: job card logos show beside the side box on desktop');
   check('experience');
 }
 

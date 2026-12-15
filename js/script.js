@@ -145,15 +145,23 @@ const expPanel = $('.exp-panel');
 if (expPanel) {
   const jobs = $$('.jobs .job');
   const frame = expPanel.querySelector('.exp-frame');
+  const list = $('.jobs');
+  const stickTop = () => parseFloat(getComputedStyle(expPanel).top) || 0;
   let queued = false;
-  // The job being read is the last one whose card has reached the logo box's top; at the page end, the last job,
-  // whose card can never scroll that high.
+  // Room under the last job, so every job (BE3 and PESO too) can scroll level with the logo box, even on a tall screen.
+  const makeRoom = () => {
+    list.style.paddingBottom = '';
+    if (!expPanel.checkVisibility()) return;
+    const last = jobs.at(-1).getBoundingClientRect().top + scrollY;
+    const short = last - stickTop() - (document.documentElement.scrollHeight - innerHeight);
+    if (short > 0) list.style.paddingBottom = `${Math.ceil(short) + 1}px`;
+  };
+  // The job being read is the last one whose card has reached the logo box's top, so the logo sits level with it.
   const showJob = () => {
     queued = false;
     if (!expPanel.checkVisibility()) return;
     const line = frame.getBoundingClientRect().top + 40;
-    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
-    const index = atEnd ? jobs.length - 1 : Math.max(0, jobs.findLastIndex(job => job.getBoundingClientRect().top <= line));
+    const index = Math.max(0, jobs.findLastIndex(job => job.getBoundingClientRect().top <= line));
     expPanel.querySelectorAll('[data-job]').forEach(el => el.classList.toggle('is-on', el.dataset.job === String(index)));
   };
   addEventListener('scroll', () => {
@@ -162,7 +170,10 @@ if (expPanel) {
       requestAnimationFrame(showJob);
     }
   }, { passive: true });
-  document.addEventListener('view:change', showJob);
+  addEventListener('resize', () => { makeRoom(); showJob(); });
+  list.addEventListener('toggle', () => { makeRoom(); showJob(); }, true); // "What I do" changes a card's height
+  document.addEventListener('view:change', () => { makeRoom(); showJob(); });
+  makeRoom();
 }
 
 /* Work: every project is a card in one slider; a card opens its full write-up in a pop-up */
