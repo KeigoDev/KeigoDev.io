@@ -43,3 +43,4 @@ Dark-background versions (certification band): aws-dark.svg (letters white, smil
 - google-wordmark.svg: Wikimedia Commons "File:Google_2015_logo.svg" (Google's official wordmark, official colours).
 - ghl.svg: the HighLevel (GoHighLevel) mark, cropped from the official logo on https://www.gohighlevel.com/ (white wordmark dropped).
 - close.png: Close CRM's official app icon, https://www.close.com/apple-touch-icon.png, resized to 64px.
+- daylight.png: Daylight Studio's own site icon (the orange D), from https://www.daylightstudio.com/, 500px.

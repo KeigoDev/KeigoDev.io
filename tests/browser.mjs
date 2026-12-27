@@ -133,17 +133,23 @@ async function open(path) {
   if (filters.length < 4 || filters.some(([, shown, count, right, pressed]) => !shown || shown !== count || !right || pressed !== 'true') || filters[0][1] !== 12 || afterAll !== 12) {
     fails.push(`home: project filters ${JSON.stringify({ filters, afterAll })}`);
   }
-  // Under All the cards are a moving carousel with no scrollbar; a single filter makes them a row you scroll.
+  // Under All the cards glide without stopping (moving in each of two back-to-back seconds, so not in 4 s steps),
+  // with no scrollbar; a single filter makes them a row you scroll, back in the original order.
   await page.mouse.move(0, 0);
-  const carouselOf = () => page.$eval('.slider', s => [s.classList.contains('is-carousel'), getComputedStyle(s).overflowX, Math.round(s.scrollLeft)]);
-  const [onAll, hiddenAll, left0] = await carouselOf();
-  await page.waitForTimeout(4600);
-  const [, , left1] = await carouselOf();
+  const cardOrder = () => page.$$eval('.slider .project', cs => cs.map(c => c.id).join());
+  const original = await cardOrder();
+  const carouselOf = () => page.$eval('.slider', s => [s.classList.contains('is-carousel'), getComputedStyle(s).overflowX, Math.round(document.querySelector('#p-converter').getBoundingClientRect().left)]);
+  const [onAll, hiddenAll, c0] = await carouselOf();
+  await page.waitForTimeout(1000);
+  const [, , c1] = await carouselOf();
+  await page.waitForTimeout(1000);
+  const [, , c2] = await carouselOf();
   await page.click('.filter-btn[data-filter="python"]');
   const [onPython, overflowPython] = await carouselOf();
   await page.click('.filter-btn[data-filter=""]');
-  if (!onAll || hiddenAll !== 'hidden' || left1 === left0 || onPython || overflowPython !== 'auto') {
-    fails.push(`home: project carousel ${JSON.stringify({ onAll, hiddenAll, left0, left1, onPython, overflowPython })}`);
+  const order = await cardOrder();
+  if (!onAll || hiddenAll !== 'hidden' || !(c1 < c0 - 10) || !(c2 < c1 - 10) || onPython || overflowPython !== 'auto' || order !== original) {
+    fails.push(`home: project carousel ${JSON.stringify({ onAll, hiddenAll, c0, c1, c2, onPython, overflowPython, sameOrder: order === original })}`);
   }
   await page.$eval('a[href="#top"]', a => a.click());
   // The contact sheet is liquid glass: it blurs the page behind through a translucent white, and turns solid
@@ -527,7 +533,7 @@ async function open(path) {
       const shot = document.querySelector('.exp-shot.is-on');
       // The logo names the same company as the job being read.
       const org = document.querySelectorAll('.jobs .job .job-org')[i].textContent;
-      const company = ['Astor', 'Citi', 'BE3', 'Rizal'].find(name => org.includes(name));
+      const company = ['Daylight Studio', 'Citi', 'BE3', 'Rizal'].find(name => org.includes(name));
       return { on: shot?.dataset.job, logo: shot?.alt, matches: !!company && shot?.alt.includes(company), inView: f.top >= 0 && f.bottom <= innerHeight };
     }, i);
     if (r.on !== String(i) || !r.matches || !r.inView) fails.push(`experience: job ${i} in view shows ${JSON.stringify(r)}`);

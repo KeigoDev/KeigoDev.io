@@ -2108,10 +2108,14 @@ a.peek:active {
   display: none;
 }
 
-/* Under "All" the cards move on by themselves (script.js), so there is no scrollbar to drag. */
+/* Under "All" the cards glide by themselves (script.js): no scrollbar to drag, and no snapping to fight the glide. */
 .slider.is-carousel {
   overflow-x: hidden;
   scrollbar-width: none;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  /* Cards fade in and out at the edges, like the chip rows on the Overview, rather than being cut off. */
+  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
 }
 
 .slider {

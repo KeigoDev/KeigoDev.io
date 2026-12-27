@@ -268,35 +268,70 @@ function updateSlider() {
     return;
   }
   const max = slider.scrollWidth - slider.clientWidth - 2;
+  const loop = slider.classList.contains('is-carousel'); // the carousel never reaches an end
   sliderButtons.forEach(button => {
     const forward = button.dataset.dir === '1';
-    button.disabled = forward ? slider.scrollLeft >= max : slider.scrollLeft <= 2;
+    button.disabled = !loop && (forward ? slider.scrollLeft >= max : slider.scrollLeft <= 2);
   });
 }
 
-const cardStep = () => (slider.querySelector('.project:not([hidden])')?.getBoundingClientRect().width || slider.clientWidth) + 20;
+const cardStep = () => (slider.querySelector('.project:not([hidden])')?.getBoundingClientRect().width || slider.clientWidth) + gapOf();
 
 sliderButtons.forEach(button => {
   button.addEventListener('click', () => {
-    slider.scrollBy({ left: Number(button.dataset.dir) * cardStep(), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    const dir = Number(button.dataset.dir);
+    if (slider.classList.contains('is-carousel')) {
+      heldUntil = performance.now() + 800;
+      // Going back from the start of the loop: bring the last card round to the front first.
+      if (dir < 0 && slider.scrollLeft < cardStep()) {
+        slider.prepend(slider.lastElementChild);
+        slider.scrollLeft += cardStep();
+      }
+      // Going on near the end: move the first card to the back so there is always somewhere to go.
+      if (dir > 0 && slider.scrollLeft + slider.clientWidth + cardStep() > slider.scrollWidth) {
+        const out = slider.firstElementChild.getBoundingClientRect().width + gapOf();
+        slider.append(slider.firstElementChild);
+        slider.scrollLeft -= out;
+      }
+    }
+    slider.scrollBy({ left: dir * cardStep(), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
   });
 });
 
-/* Carousel: under "All" the cards move on by themselves, one every 4 s, back to the first after the last,
-   with no scrollbar. They rest while the pointer or focus is on them, while a pop-up is open and under
-   reduced motion. A single filter turns it back into a row you scroll. */
+/* Carousel: under "All" the cards glide left without stopping, with no scrollbar. A card that has slid out of
+   sight on the left moves to the end of the row, so the loop never runs out. They rest while the pointer or
+   focus is on them, while a pop-up is open and under reduced motion. A single filter turns it back into a row
+   you scroll yourself, in the original order. */
 let showingAll = true;
-const setCarousel = () => slider?.classList.toggle('is-carousel', showingAll && !reducedMotion.matches);
+let glide = 0; // where the glide has got to; scrollLeft alone rounds to whole pixels in Safari
+let heldUntil = 0; // an arrow press gets its own smooth scroll before the glide picks up again
+const gapOf = () => parseFloat(getComputedStyle(slider).columnGap) || 0;
+const setCarousel = () => {
+  slider?.classList.toggle('is-carousel', showingAll && !reducedMotion.matches);
+  glide = slider?.scrollLeft || 0;
+};
 reducedMotion.addEventListener('change', setCarousel);
 setCarousel();
-setInterval(() => {
-  if (!slider?.classList.contains('is-carousel') || document.hidden || !slider.checkVisibility()
+let lastFrame = 0;
+const drift = now => {
+  const step = Math.min(now - lastFrame, 50) / 1000; // a long gap (a hidden tab) never turns into a jump
+  lastFrame = now;
+  requestAnimationFrame(drift);
+  if (!slider?.classList.contains('is-carousel') || now < heldUntil || document.hidden || !slider.checkVisibility()
     || slider.matches(':hover, :focus-within') || document.querySelector('dialog[open]')) {
+    glide = slider?.scrollLeft || 0;
     return;
   }
-  const atEnd = slider.scrollLeft >= slider.scrollWidth - slider.clientWidth - 2;
-  slider.scrollTo({ left: atEnd ? 0 : slider.scrollLeft + cardStep(), behavior: 'smooth' });
-}, 4000);
+  glide += 40 * step; // 40 px a second
+  const first = slider.firstElementChild;
+  const out = first.getBoundingClientRect().width + gapOf();
+  if (glide >= out) {
+    slider.append(first);
+    glide -= out;
+  }
+  slider.scrollLeft = glide;
+};
+if (slider) requestAnimationFrame(drift);
 
 // Filters: show the cards carrying any of the button's tags; an empty filter shows all.
 const cards = $$('.slider .project');
@@ -307,8 +342,9 @@ $$('.filter-btn').forEach(button => {
     $$('.filter-btn').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
     cards.forEach(card => { card.hidden = !matches(card, button.dataset.filter); });
     showingAll = !button.dataset.filter;
-    setCarousel();
+    slider.append(...cards); // back in the original order
     slider.scrollTo({ left: 0, behavior: 'instant' });
+    setCarousel();
     updateSlider();
   });
 });
